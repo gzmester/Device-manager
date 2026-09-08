@@ -1,6 +1,6 @@
 # Device Manager
 
-> 4. semester eksamensprojekt — IT-enhedsregistreringssystem med Clean Architecture
+> 4. semester eksamensprojekt
 
 ## Arkitektur
 
@@ -63,8 +63,6 @@ src/
     ├── Services/                # DeviceService, ApiKeyService, IntuneSyncService, etc.
     └── ExternalClients/         # MsGraphClient (TODO)
 ```
-
-## Kom i gang
 
 ### Forudsætninger
 - .NET 9 SDK
