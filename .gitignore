@@ -3,6 +3,15 @@
 .env.*
 !.env.example
 
+# .NET Build
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.pdb
+
 # Python
 __pycache__/
 *.py[cod]
