@@ -1,7 +1,5 @@
-# Environment
+# Environment — secrets lives in .env, NEVER commit this
 .env
-.env.*
-!.env.example
 
 # .NET Build
 bin/

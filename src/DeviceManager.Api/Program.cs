@@ -3,6 +3,14 @@ using DeviceManager.Api.Endpoints;
 using DeviceManager.Api.Middleware;
 using DeviceManager.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using DotNetEnv;
+
+// ═══════════════════════════════════════════════════════════
+// LOAD .env — secrets må IKKE hardcodes
+// .env filen er ekskluderet fra git via .gitignore
+// Brug .env.example som skabelon for nye udviklere
+// ═══════════════════════════════════════════════════════════
+Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,10 +20,17 @@ var builder = WebApplication.CreateBuilder(args);
 // ═══════════════════════════════════════════════════════════
 
 // Database — EF Core med MySQL (Pomelo)
+// Connection string bygges fra .env variabler — ingen hardcodede secrets
+var connectionString = $"Server={Env.GetString("DB_SERVER")};" +
+                       $"Port={Env.GetString("DB_PORT", "3306")};" +
+                       $"Database={Env.GetString("DB_NAME")};" +
+                       $"Uid={Env.GetString("DB_USER")};" +
+                       $"Pwd={Env.GetString("DB_PASSWORD")};";
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("DefaultConnection"))
+        connectionString,
+        ServerVersion.AutoDetect(connectionString)
     ));
 
 // Repositories — Infrastructure implementeringer af Core-interfaces
