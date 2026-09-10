@@ -1,0 +1,28 @@
+{
+  "name": "device-manager-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix"
+  },
+  "dependencies": {
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.1",
+    "pinia": "^3.0.3",
+    "axios": "^1.9.0",
+    "bootstrap": "^5.3.7",
+    "bootstrap-vue-next": "^0.30.2",
+    "@capacitor/core": "^7.4.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "vite": "^6.3.0",
+    "@capacitor/cli": "^7.4.0",
+    "eslint": "^9.28.0",
+    "eslint-plugin-vue": "^10.2.0"
+  }
+}

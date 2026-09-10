@@ -1,0 +1,69 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const routes = [
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/LoginView.vue'),
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/',
+    name: 'dashboard',
+    component: () => import('@/views/DashboardView.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/devices',
+    name: 'devices',
+    component: () => import('@/views/DevicesView.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/devices/:id',
+    name: 'device-detail',
+    component: () => import('@/views/DeviceDetailView.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/scanner',
+    name: 'scanner',
+    component: () => import('@/views/ScannerView.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/apikeys',
+    name: 'apikeys',
+    component: () => import('@/views/ApiKeysView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true }
+  },
+  {
+    path: '/settings',
+    name: 'settings',
+    component: () => import('@/views/SettingsView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true }
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+// Navigation guard — kræv API-nøgle for beskyttede routes
+router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore()
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    next({ name: 'login' })
+  } else if (to.meta.requiresAdmin && !authStore.isAdmin) {
+    next({ name: 'dashboard' })
+  } else if (to.name === 'login' && authStore.isAuthenticated) {
+    next({ name: 'dashboard' })
+  } else {
+    next()
+  }
+})
+
+export default router
