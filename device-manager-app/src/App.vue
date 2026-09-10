@@ -1,5 +1,4 @@
-<script setup lang="ts">
-import { Navbar } from 'bootstrap-vue-next'
+<script setup>
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 
@@ -26,6 +25,9 @@ function logout() {
     <BContainer class="mt-4">
       <RouterView />
     </BContainer>
+
+    <!-- Toast notifications -->
+    <Toast />
   </div>
 </template>
 

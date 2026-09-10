@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { notify } from '@/composables/useNotify'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -11,14 +12,15 @@ const error = ref(null)
 
 async function handleLogin() {
   error.value = null
+  if (!apiKey.value.trim()) {
+    error.value = 'Indtast en gyldig API-nøgle'
+    notify.warning('Indtast en API-nøgle')
+    return
+  }
   // TODO: Valider API-nøgle mod backend
   // Midlertidigt: gem nøglen og naviger til dashboard
-  if (apiKey.value.trim()) {
-    authStore.setApiKey(apiKey.value.trim(), 1) // roleId 1 = admin
-    router.push('/')
-  } else {
-    error.value = 'Indtast en gyldig API-nøgle'
-  }
+  authStore.setApiKey(apiKey.value.trim(), 1) // roleId 1 = admin
+  router.push('/')
 }
 </script>
 

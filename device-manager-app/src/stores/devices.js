@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { deviceApi } from '@/api/devices'
+import { notify } from '@/composables/useNotify'
 
 /**
  * Device store — håndterer enhedsdata og søgning.
@@ -22,9 +23,10 @@ export const useDeviceStore = defineStore('devices', () => {
     try {
       const result = await deviceApi.search(query, page.value, pageSize.value)
       devices.value = result
-      // TODO: Opdater totalCount når API returnerer PagedResult
+      notify.success(`Fandt ${result.length} enheder`)
     } catch (err) {
       error.value = err.response?.data?.error || 'Kunne ikke søge i enheder'
+      notify.error(error.value)
     } finally {
       loading.value = false
     }
@@ -35,8 +37,10 @@ export const useDeviceStore = defineStore('devices', () => {
     error.value = null
     try {
       currentDevice.value = await deviceApi.getBySerial(serialNumber)
+      notify.success('Enhed fundet')
     } catch (err) {
       error.value = err.response?.data?.error || 'Kunne ikke hente enhed'
+      notify.error(error.value)
     } finally {
       loading.value = false
     }
@@ -49,6 +53,7 @@ export const useDeviceStore = defineStore('devices', () => {
       currentDevice.value = await deviceApi.getById(id)
     } catch (err) {
       error.value = err.response?.data?.error || 'Kunne ikke hente enhed'
+      notify.error(error.value)
     } finally {
       loading.value = false
     }
@@ -60,8 +65,9 @@ export const useDeviceStore = defineStore('devices', () => {
       if (currentDevice.value?.id === id) {
         currentDevice.value.status = status
       }
+      notify.success(`Status opdateret til "${status}"`)
     } catch (err) {
-      error.value = err.response?.data?.error || 'Kunne ikke opdatere status'
+      notify.error(err.response?.data?.error || 'Kunne ikke opdatere status')
     }
   }
 

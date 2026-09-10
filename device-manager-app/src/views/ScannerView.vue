@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDeviceStore } from '@/stores/devices'
+import { notify } from '@/composables/useNotify'
 
 const deviceStore = useDeviceStore()
 const router = useRouter()
@@ -22,7 +23,7 @@ async function startScan() {
     //   await deviceStore.fetchBySerial(result.content)
     //   router.push(`/devices/${deviceStore.currentDevice.id}`)
     // }
-    alert('Barcode scanner kræver Capacitor — brug manuel indtastning i web')
+    notify.info('Barcode scanner kræver Capacitor — brug manuel indtastning i web')
   } finally {
     scanning.value = false
   }
@@ -34,6 +35,8 @@ async function handleManualSearch() {
     if (deviceStore.currentDevice) {
       router.push(`/devices/${deviceStore.currentDevice.id}`)
     }
+  } else {
+    notify.warning('Indtast et serienummer eller hostname')
   }
 }
 </script>

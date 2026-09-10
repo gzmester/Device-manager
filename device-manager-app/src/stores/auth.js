@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { notify } from '@/composables/useNotify'
 
 /**
  * Auth store — håndterer API-nøgle authentication.
@@ -18,6 +19,7 @@ export const useAuthStore = defineStore('auth', () => {
     roleId.value = role
     localStorage.setItem('api_key', key)
     localStorage.setItem('role_id', String(role))
+    notify.success('Logget ind')
   }
 
   function clearApiKey() {
@@ -25,6 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
     roleId.value = 0
     localStorage.removeItem('api_key')
     localStorage.removeItem('role_id')
+    notify.info('Logget ud')
   }
 
   return {
