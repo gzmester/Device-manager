@@ -51,8 +51,17 @@ const router = createRouter({
   routes
 })
 
-// Navigation guard — kræv API-nøgle for beskyttede routes
+// Navigation guard — auth deaktiveret i development
+// Sæt VITE_AUTH_ENABLED=true i .env for at aktivere auth
 router.beforeEach((to, from, next) => {
+  const authEnabled = import.meta.env.VITE_AUTH_ENABLED === 'true'
+
+  if (!authEnabled) {
+    // Development: ingen auth, gå direkte til siden
+    next()
+    return
+  }
+
   const authStore = useAuthStore()
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {

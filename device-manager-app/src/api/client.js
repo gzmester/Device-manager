@@ -26,8 +26,10 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // API-nøgle ugyldig — log ud
+    const authEnabled = import.meta.env.VITE_AUTH_ENABLED === 'true'
+
+    if (authEnabled && error.response?.status === 401) {
+      // Auth aktiveret: API-nøgle ugyldig — log ud
       localStorage.removeItem('api_key')
       window.location.href = '/login'
     }
