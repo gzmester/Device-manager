@@ -1,6 +1,7 @@
 <script setup>
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
+import SideBar from './components/SideBar.vue'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -12,15 +13,18 @@ function logout() {
 </script>
 
 <template>
-  <div id="app">
-    <BNavbar variant="dark" type="dark" class="bg-primary">
+  <div id="app" class="d-flex">
+    <!--Sidebar-->
+    <SideBar />
+
+    <!-- <BNavbar variant="dark" type="dark" class="bg-primary">
       <BNavbarBrand href="/">Device Manager</BNavbarBrand>
       <BNavbarNav class="ms-auto">
         <BNavItem v-if="authStore.isAuthenticated" @click="logout">
           Log ud
         </BNavItem>
       </BNavbarNav>
-    </BNavbar>
+    </BNavbar> -->
 
     <BContainer class="mt-4">
       <RouterView />
