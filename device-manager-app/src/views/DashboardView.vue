@@ -1,50 +1,62 @@
 <script setup>
 import { useAuthStore } from '@/stores/auth'
+import DataConsistencyBanner from '../components/DashboardComponents/DataConsistencyBanner.vue';
+import DeviceTypeChart from '../components/DashboardComponents/DeviceTypeChart.vue';
+import FilterBar from '../components/DashboardComponents/FilterBar.vue';
+import GraphCard from '../components/DashboardComponents/GraphCard.vue';
+import KpiCard from '../components/DashboardComponents/KpiCard.vue';
+import StatusDonutChart from '../components/DashboardComponents/StatusDonutChart.vue';
+import VerticalBarChart from '../components/DashboardComponents/VerticalBarChart.vue';
 
 const authStore = useAuthStore()
 
-// TODO: Hent dashboard-statistik fra API
-// const stats = ref({ totalDevices: 0, activeDevices: 0, inactiveDevices: 0 })
+//Fix hardcoded data
+const kpis = [
+  { label: 'Enheder i alt', value: 5000, icon: 'bi-laptop', subtext: '+8 siden sidste måned'},
+  { label: 'Aktive enheder', value: 4000, icon: 'bi-check-circle', subtext: '1000 enheder ikke i drift' },
+  { label: 'Datainkonsistens', value: 12, icon: 'bi-exclamation-triangle', subtext: 'Manglende serienr. eller ejer' },
+  { label: 'Refurb', value: 14, icon: 'bi-arrow-repeat', subtext: '6 klar til genudlevering' },
+]
+
+
 </script>
 
 <template>
-  <div>
-    <h1>Dashboard</h1>
-    <p class="text-muted">Velkommen til Device Manager</p>
+  <div class="dashboard-view">
+    <header class="d-flex justify-content-between align-items-start mb-4">
+      <div>
+        <h2>Analyse</h2>
+        <p class="text-secondary">Overblik over enhedsbestand, fordeling og datakvalitet</p>
+      </div>
+      <div class="d-flex gap-3">
+        <i class="bi bi-bell fs-5"></i>
+        <i class="bi bi-person-circle fs-5"></i>
+      </div>
+    </header>
 
-    <BRow class="mt-4">
-      <BCol cols="12" md="4">
-        <BCard class="text-center mb-3">
-          <h2>—</h2>
-          <p>Enheder totalt</p>
-          <BButton variant="primary" to="/devices">Se enheder</BButton>
-        </BCard>
-      </BCol>
-
-      <BCol cols="12" md="4">
-        <BCard class="text-center mb-3">
-          <h2>—</h2>
-          <p>Aktive enheder</p>
-        </BCard>
-      </BCol>
-
-      <BCol cols="12" md="4">
-        <BCard class="text-center mb-3">
-          <h2>—</h2>
-          <p>Inaktive enheder</p>
-        </BCard>
-      </BCol>
+    <!-- Kpi Kort -->
+    <BRow class="g-3 mb-4">
+      <BCol v-for="kpi in kpis" :key="kpi.label" :md="3">
+        <KpiCard v-bind="kpi" />
+      </BCol>  
     </BRow>
+  
 
-    <BRow class="mt-3">
-      <BCol cols="12" md="6">
-        <BCard header="Hurtig søgning">
-          <BFormInput placeholder="Søg på hostname, serienummer, AUID..." size="lg" />
-          <BButton variant="outline-primary" class="mt-2" to="/scanner">
-            📷 Scan QR/Serienummer
-          </BButton>
-        </BCard>
+    <!-- Grafer: 2 pr. række -->
+    <BRow class="g-3">
+      <BCol :md="6">
+
+      </BCol>
+      <BCol :md="6">
+
+      </BCol>
+      <BCol :md="6">
+
+      </BCol>
+      <BCol :md="6">
+
       </BCol>
     </BRow>
   </div>
+
 </template>
