@@ -2,6 +2,7 @@
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 import SideBar from './components/SideBar.vue'
+import { BContainer } from 'bootstrap-vue-next'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -26,7 +27,7 @@ function logout() {
       </BNavbarNav>
     </BNavbar> -->
 
-    <BContainer class="mt-4">
+    <BContainer fluid class="mt-4">
       <RouterView />
     </BContainer>
 
@@ -37,6 +38,6 @@ function logout() {
 
 <style>
 #app {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
 }
 </style>

@@ -12,10 +12,13 @@ import 'bootstrap/dist/css/bootstrap.css'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
 
+import {createBootstrap} from 'bootstrap-vue-next'
+
 const app = createApp(App)
 
 app.use(createPinia())
 app.use(router)
+app.use(createBootstrap())
 app.use(Toast, {
   timeout: 3000,
   closeOnClick: true,
