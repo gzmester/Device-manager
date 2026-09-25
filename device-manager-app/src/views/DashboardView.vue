@@ -109,4 +109,8 @@ const kpis = [
     font-size: 0.85rem;
     margin: 2px 0 0;
   }
+
+  .dataquality {
+    padding: 20px 0;
+  }
 </style>
