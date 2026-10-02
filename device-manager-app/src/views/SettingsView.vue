@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { settingsApi } from '@/api/settings'
+import PageHeader from '../components/PageHeader.vue'
 
 const settings = ref([])
 const loading = ref(false)
@@ -17,8 +18,9 @@ onMounted(async () => {
 
 <template>
   <div>
-    <h1>Indstillinger</h1>
-    <p class="text-muted">Systemkonfiguration (kun admin)</p>
+    <PageHeader
+      title="Indstillinger"
+      subtitle="Systemkonfiguration (kun admin)" />
 
     <BSpinner v-if="loading" class="d-block mx-auto" />
 

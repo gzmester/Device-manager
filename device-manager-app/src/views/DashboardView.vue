@@ -8,6 +8,7 @@ import KpiCard from '../components/DashboardComponents/KpiCard.vue';
 import StatusDonutChart from '../components/DashboardComponents/StatusDonutChart.vue';
 import VerticalBarChart from '../components/DashboardComponents/VerticalBarChart.vue';
 import DashboardCard from '../components/DashboardComponents/DashboardCard.vue';
+import PageHeader from '../components/PageHeader.vue';
 import { BRow, BCol } from 'bootstrap-vue-next'
 
 const authStore = useAuthStore()
@@ -25,16 +26,9 @@ const kpis = [
 
 <template>
   <div class="dashboard-view">
-    <header class="dashboard-header d-flex justify-content-between align-items-start ">
-      <div>
-        <h4 class="header-titel">Analyse</h4>
-        <p class="header-subtext text-secondary">Overblik over enhedsbestand, fordeling og datakvalitet</p>
-      </div>
-      <div class="d-flex gap-3">
-        <i class="bi bi-bell fs-5 text-secondary"></i>
-        <i class="bi bi-person-circle fs-5 text-secondary"></i>
-      </div>
-    </header>
+    <PageHeader
+      title="Analyse"
+      subtitle="Overblik over enhedsbestand, fordeling og datakvalitet" />
 
     <div class="dashboard-content">
 
