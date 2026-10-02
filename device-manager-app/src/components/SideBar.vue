@@ -2,7 +2,10 @@
     const navItems = [
         { to: '/', icon: 'bi-grid-1x2-fill', label: 'Dashboard' },
         { to: '/devices', icon: 'bi-laptop', label: 'Devices' },
-        { to: '/settings', icon: 'bi-gear', label: 'Settings'}
+        { to: '/loanshark', icon: 'bi bi-book', label: 'LoanShark' },
+        { to: '/reports', icon: 'bi bi-flag', label: 'Reports' },
+        { to: '/users', icon: 'bi bi-people', label: 'Users' },
+        { to: '/settings', icon: 'bi-gear', label: 'Settings' }
     ]
 </script>
 
