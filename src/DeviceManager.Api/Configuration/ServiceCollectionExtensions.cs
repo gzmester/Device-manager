@@ -1,3 +1,5 @@
+using DeviceManager.Core.Entities;
+
 namespace DeviceManager.Api.Configuration;
 
 /// <summary>
@@ -12,8 +14,15 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddRepositories(this IServiceCollection services)
     {
-        services.AddScoped<Core.Interfaces.Repositories.IItregRepository, Infrastructure.Repositories.ItregRepository>();
+        services.AddScoped<Core.Interfaces.Repositories.IDeviceRepository, Infrastructure.Repositories.DeviceRepository>();
+        services.AddScoped<Core.Interfaces.Repositories.ILookupRepository<Category>, Infrastructure.Repositories.LookupRepository<Category>>();
+        services.AddScoped<Core.Interfaces.Repositories.ILookupRepository<DeviceOs>, Infrastructure.Repositories.LookupRepository<DeviceOs>>();
+        services.AddScoped<Core.Interfaces.Repositories.ILookupRepository<Department>, Infrastructure.Repositories.LookupRepository<Department>>();
+        services.AddScoped<Core.Interfaces.Repositories.ILookupRepository<ItDepartment>, Infrastructure.Repositories.LookupRepository<ItDepartment>>();
+        services.AddScoped<Core.Interfaces.Repositories.ILookupRepository<Status>, Infrastructure.Repositories.LookupRepository<Status>>();
         services.AddScoped<Core.Interfaces.Repositories.IApiKeyRepository, Infrastructure.Repositories.ApiKeyRepository>();
+        services.AddScoped<Core.Interfaces.Repositories.IUserRepository, Infrastructure.Repositories.UserRepository>();
+        services.AddScoped<Core.Interfaces.Repositories.IRefreshTokenRepository, Infrastructure.Repositories.RefreshTokenRepository>();
         services.AddScoped<Core.Interfaces.Repositories.IApiRequestLogRepository, Infrastructure.Repositories.ApiRequestLogRepository>();
         services.AddScoped<Core.Interfaces.Repositories.IRoleRepository, Infrastructure.Repositories.RoleRepository>();
         services.AddScoped<Core.Interfaces.Repositories.ISettingRepository, Infrastructure.Repositories.SettingRepository>();

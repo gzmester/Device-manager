@@ -36,7 +36,15 @@ public class RequestLoggingMiddleware
             RequestedAt = DateTime.UtcNow
         };
 
-        // Log asynkront uden at blokkere response
-        _ = Task.Run(async () => await logRepository.AddAsync(log));
+        // Log synkront — Task.Run med scoped repository kaster ObjectDisposedException
+        // (scope rives ned når response er sendt). Kostede ca. 1ms ekstra pr. request.
+        try
+        {
+            await logRepository.AddAsync(log);
+        }
+        catch
+        {
+            // Log-fejl skal aldrig bryde request-flowet
+        }
     }
 }

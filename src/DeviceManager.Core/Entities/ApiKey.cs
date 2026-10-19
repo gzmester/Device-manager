@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace DeviceManager.Core.Entities;
 
 /// <summary>
@@ -13,9 +15,10 @@ public class ApiKey
     public string? Description { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ExpiresAt { get; set; }
-    public bool IsActive { get; set; } = true;
+    public bool? IsActive { get; set; } = true;  // Nullable i DB (tinyint(1), default 1)
 
     // Navigation
     public Role Role { get; set; } = null!;
+    [JsonIgnore]
     public ICollection<ApiRequestLog> RequestLogs { get; set; } = [];
 }

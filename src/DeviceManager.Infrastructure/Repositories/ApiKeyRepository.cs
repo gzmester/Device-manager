@@ -13,7 +13,7 @@ public class ApiKeyRepository : Repository<ApiKey>, IApiKeyRepository
     public ApiKeyRepository(AppDbContext context) : base(context) { }
 
     public async Task<ApiKey?> GetByKeyPrefixAsync(string prefix)
-        => await _dbSet.FirstOrDefaultAsync(k => k.KeyPrefix == prefix && k.IsActive);
+        => await _dbSet.FirstOrDefaultAsync(k => k.KeyPrefix == prefix && k.IsActive == true);
 
     public async Task<IEnumerable<ApiKey>> GetByRoleIdAsync(int roleId)
         => await _dbSet.Where(k => k.RoleId == roleId).ToListAsync();

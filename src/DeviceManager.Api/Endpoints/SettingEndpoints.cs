@@ -32,7 +32,7 @@ public static class SettingEndpoints
         .WithName("GetSettingByKey")
         .WithSummary("Hent indstilling via key");
 
-        // PUT /api/v1/settings/{key}
+        // PUT /api/v1/settings/{key} — opdatér eksisterende
         group.MapPut("/{key}", async (
             string key, UpdateSettingRequest request, ISettingService settingService) =>
         {
@@ -41,6 +41,25 @@ public static class SettingEndpoints
         })
         .WithName("UpdateSetting")
         .WithSummary("Opdater indstilling");
+
+        // POST /api/v1/settings — upsert (opret eller opdatér)
+        group.MapPost("/", async (
+            UpsertSettingRequest request, ISettingService settingService) =>
+        {
+            var setting = await settingService.UpsertAsync(request.Key, request.Value, request.Description);
+            return Results.Ok(setting);
+        })
+        .WithName("UpsertSetting")
+        .WithSummary("Opret eller opdatér indstilling (upsert)");
+
+        // DELETE /api/v1/settings/{key}
+        group.MapDelete("/{key}", async (string key, ISettingService settingService) =>
+        {
+            await settingService.DeleteAsync(key);
+            return Results.NoContent();
+        })
+        .WithName("DeleteSetting")
+        .WithSummary("Slet indstilling");
     }
 }
 
@@ -48,3 +67,8 @@ public static class SettingEndpoints
 /// Request DTO for opdatering af setting.
 /// </summary>
 public record UpdateSettingRequest(string Value);
+
+/// <summary>
+/// Request DTO for upsert af setting.
+/// </summary>
+public record UpsertSettingRequest(string Key, string Value, string? Description);
