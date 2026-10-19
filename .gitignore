@@ -37,3 +37,5 @@ Thumbs.db
 *.db
 *.sqlite
 *.sqlite3
+# EF-scaffold backup (lokal, genereret af dotnet ef scaffold)
+docs/diagrams/scaffold-backup/
