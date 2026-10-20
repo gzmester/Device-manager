@@ -10,16 +10,19 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
-# Kopiér csproj-filer først — udnytter Docker's layer-cache
-COPY src/DeviceManager.Core/DeviceManager.Core.csproj ./DeviceManager.Core/
-COPY src/DeviceManager.Infrastructure/DeviceManager.Infrastructure.csproj ./DeviceManager.Infrastructure/
-COPY src/DeviceManager.Api/DeviceManager.Api.csproj ./DeviceManager.Api/
+# Kopiér hele repo-strukturen (DeviceManager.sln forventer src/ og tests/)
+# Layer-cache: csproj-filer først, så resten af kildekoden
 COPY DeviceManager.sln ./
+COPY src/DeviceManager.Core/DeviceManager.Core.csproj ./src/DeviceManager.Core/
+COPY src/DeviceManager.Infrastructure/DeviceManager.Infrastructure.csproj ./src/DeviceManager.Infrastructure/
+COPY src/DeviceManager.Api/DeviceManager.Api.csproj ./src/DeviceManager.Api/
+COPY tests/DeviceManager.Tests/DeviceManager.Tests.csproj ./tests/DeviceManager.Tests/
 
 RUN dotnet restore DeviceManager.sln
 
 # Kopiér resten af kildekoden og publish
 COPY src/ ./src/
+COPY tests/ ./tests/
 RUN dotnet publish src/DeviceManager.Api/DeviceManager.Api.csproj \
     -c Release \
     -o /app/publish \
