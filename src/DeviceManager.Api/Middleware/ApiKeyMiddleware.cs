@@ -19,6 +19,14 @@ public class ApiKeyMiddleware
 
     public async Task InvokeAsync(HttpContext context, IApiKeyService apiKeyService)
     {
+        // Spring over CORS-preflight (OPTIONS) — UseCors håndterer dem,
+        // og ellers ville denne middleware returnere 401 før CORS-headers sættes.
+        if (string.Equals(context.Request.Method, "OPTIONS", StringComparison.OrdinalIgnoreCase))
+        {
+            await _next(context);
+            return;
+        }
+
         // Spring over endpoints der ikke kræver auth (fx Swagger, health check, login/refresh)
         if (IsPublicEndpoint(context.Request.Path))
         {

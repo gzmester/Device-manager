@@ -178,10 +178,12 @@ app.UseAuthorization();
 // Global error handling (først i pipeline)
 app.UseMiddleware<ErrorHandlerMiddleware>();
 
-// CORS
+// CORS — SKAL køre FØR ApiKeyMiddleware, så browser-preflight (OPTIONS)
+// får de rigtige access-control-headers uden at blive blokeret af auth-check.
+// UseCors håndterer OPTIONS-anmodninger automatisk og kortslutter pipeline.
 app.UseCors("VueApp");
 
-// JWT-authentication er flyttet til toppen (før UseRouting-evaluering af RequireAuthorization)
+// API-nøgle-auth — køres efter CORS så preflight slipper igennem
 app.UseMiddleware<ApiKeyMiddleware>();
 
 // Audit logging
