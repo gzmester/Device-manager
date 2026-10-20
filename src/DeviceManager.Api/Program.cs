@@ -180,8 +180,10 @@ app.UseMiddleware<ApiKeyMiddleware>();
 // Audit logging
 app.UseMiddleware<RequestLoggingMiddleware>();
 
-// Swagger/OpenAPI i development
-if (app.Environment.IsDevelopment())
+// OpenAPI-spec + Scalar API-docs — tilgængelig i dev OG prod (I vil bruge den til
+// projekterne, så API-docs skal kunne ses live, ikke kun lokalt).
+// Brug miljøvariablen ENABLE_API_DOCS=false til at slå fra i rigtig prod.
+if (app.Environment.IsDevelopment() || Env.GetString("ENABLE_API_DOCS", "true") != "false")
 {
     app.MapOpenApi();
 
@@ -196,8 +198,12 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// HTTPS redirect
-app.UseHttpsRedirection();
+// HTTPS redirect — bag Traefik er requestet allerede HTTPS, så dette bliver no-op i prod.
+// Aktiv i dev når man kører uden proxy.
+if (!app.Environment.IsProduction())
+{
+    app.UseHttpsRedirection();
+}
 
 // ═══════════════════════════════════════════════════════════
 // ENDPOINTS — Minimal API
