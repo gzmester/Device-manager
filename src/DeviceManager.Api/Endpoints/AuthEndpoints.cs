@@ -201,6 +201,7 @@ public static class AuthEndpoints
 // ═══════════════════ REQUEST DTOs ═══════════════════
 public record LoginRequest(string Username, string Password);
 public record RefreshRequest(string? RefreshToken);
+public record RegisterRequest(string Username, string Password, string Email, string? FullName);
 public record CreateUserRequest(string Username, string Password, string Email, string? FullName, int RoleId);
 public record ChangeRoleRequest(int RoleId);
 public record ChangePasswordRequest(string NewPassword);

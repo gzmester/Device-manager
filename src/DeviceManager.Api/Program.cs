@@ -145,15 +145,22 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-// CORS — tillad Vue frontend i development
+// CORS — tillad Vue frontend (development + production)
+// CORS_ORIGINS i .env: kommasepareret liste af tilladte origins.
+// Default: http://localhost:5173,http://localhost:5174 (Vite dev)
+// Tilføj fx http://localhost:3000, http://192.168.0.42:5173 hvis teamet kører derfra.
+var corsOrigins = Env.GetString("CORS_ORIGINS",
+    "http://localhost:5173,http://localhost:5174")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("VueApp", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")  // Vite dev server
+        policy.WithOrigins(corsOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
-              .AllowCredentials();
+              .AllowCredentials();  // kræves for HttpOnly refresh-cookie
     });
 });
 
