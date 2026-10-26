@@ -1,0 +1,35 @@
+# Docker build-kontekst — hold den slank
+bin/
+obj/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+*.log
+*.db
+*.sqlite*
+.DS_Store
+.vscode/
+.idea/
+node_modules/
+device-manager-app/node_modules/
+device-manager-app/dist/
+
+# Secrets — aldrig i image
+.env
+*.local
+secrets.json
+
+# Midlertidige test-artefakter
+test-results/
+TestResults/
+*.trx
+
+# Git
+.git/
+.gitignore
+
+# Docs (md-filer) — ikke nødvendige i runtime-image
+docs/
+README.md

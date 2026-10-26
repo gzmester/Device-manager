@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { BOffcanvas, BBadge, BSpinner, BAlert } from 'bootstrap-vue-next'
-import { userApi } from '@/api/users'
+import { employeeApi } from '@/api/employees'
 import { formatDate, categoryIcon } from './format'
 import { statusVariant, statusLabel } from '@/constants/deviceStatus'
 
@@ -21,7 +21,7 @@ watch(() => props.auid, async (auid) => {
     error.value = null
     loading.value = true
     try {
-        detail.value = await userApi.getByAuid(auid)
+        detail.value = await employeeApi.getByAuid(auid)
     } catch {
         error.value = 'Kunne ikke hente brugeren'
     } finally {
@@ -37,7 +37,7 @@ watch(() => props.auid, async (auid) => {
         class="user-panel"
         header-class="user-panel-header"
         body-class="user-panel-body"
-        :title="detail?.user.name || auid || 'Bruger'"
+        :title="detail?.employee.auid || auid || 'Bruger'"
     >
         <div v-if="loading" class="text-center my-5"><BSpinner small /> Henter bruger...</div>
 
@@ -48,17 +48,17 @@ watch(() => props.auid, async (auid) => {
             <div class="panel-card">
                 <div class="panel-card-title">
                     <span>Brugeroplysninger</span>
-                    <BBadge :variant="detail.user.isActive ? 'success' : 'secondary'" pill>
-                        {{ detail.user.isActive ? 'Aktiv' : 'Inaktiv' }}
+                    <BBadge :variant="detail.employee.isActive ? 'success' : 'secondary'" pill>
+                        {{ detail.employee.isActive ? 'Aktiv' : 'Inaktiv' }}
                     </BBadge>
                 </div>
                 <dl class="info-grid">
                     <dt>AUID</dt>
-                    <dd>{{ detail.user.auid }}</dd>
+                    <dd>{{ detail.employee.auid }}</dd>
                     <dt>Afdeling</dt>
-                    <dd :class="{ 'text-muted': !detail.user.department }">{{ detail.user.department || 'Ukendt' }}</dd>
-                    <dt>Seneste logon</dt>
-                    <dd>{{ formatDate(detail.user.lastLogon) }}</dd>
+                    <dd :class="{ 'text-muted': !detail.employee.department }">{{ detail.employee.department || 'Ukendt' }}</dd>
+                    <dt>Seneste enhedslogon</dt>
+                    <dd>{{ formatDate(detail.employee.lastDeviceLogon) }}</dd>
                 </dl>
             </div>
 
@@ -71,8 +71,8 @@ watch(() => props.auid, async (auid) => {
 
                 <RouterLink
                     v-for="device in detail.devices"
-                    :key="device.id"
-                    :to="`/devices/${device.id}`"
+                    :key="device.deviceId"
+                    :to="`/devices/${device.deviceId}`"
                     class="device-row"
                 >
                     <span class="device-icon"><i :class="['bi', categoryIcon(device.category)]"></i></span>
@@ -80,7 +80,7 @@ watch(() => props.auid, async (auid) => {
                         <div class="device-hostname">{{ device.hostname }}</div>
                         <div class="device-meta">
                             {{ device.modelName || device.category }}
-                            <template v-if="device.department && device.department !== detail.user.department">
+                            <template v-if="device.department && device.department !== detail.employee.department">
                                 · {{ device.department }}
                             </template>
                         </div>

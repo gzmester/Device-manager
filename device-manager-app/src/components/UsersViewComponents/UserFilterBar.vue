@@ -31,7 +31,7 @@ const activeOptions = [
                 v-model="search"
                 class="searchfield"
                 size="sm"
-                placeholder="Søg på navn eller AUID..."
+                placeholder="Søg på AUID..."
             />
             <i class="search-icon bi bi-search"></i>
         </div>

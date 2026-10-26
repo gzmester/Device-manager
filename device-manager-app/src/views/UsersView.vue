@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BRow, BCol, BAlert, BPagination } from 'bootstrap-vue-next'
-import { userApi } from '@/api/users'
+import { employeeApi } from '@/api/employees'
 import { notify } from '@/composables/useNotify'
 import PageHeader from '../components/PageHeader.vue'
 import KpiCard from '../components/DashboardComponents/KpiCard.vue'
@@ -45,18 +45,18 @@ watch([search, department, active, page, showPanel], () => {
 
 const kpis = computed(() => {
   const s = stats.value
-  const pct = (n) => s?.totalUsers ? Math.round(n / s.totalUsers * 100) : 0
+  const pct = (n) => s?.totalEmployees ? Math.round(n / s.totalEmployees * 100) : 0
   return [
-    { label: 'Brugere i alt', value: s?.totalUsers ?? '–', icon: 'bi-people', subtext: `${s?.departments.length ?? 0} afdelinger`, iconBg: '#eef2fb', iconColor: '#7184b7' },
-    { label: 'Aktive brugere', value: s?.activeUsers ?? '–', icon: 'bi-person-check', subtext: `${pct(s?.activeUsers)}% af alle brugere`, iconBg: '#e9f9ef', iconColor: '#22c55e' },
-    { label: 'Flere enheder', value: s?.multiDeviceUsers ?? '–', icon: 'bi-laptop', subtext: 'Brugere med 2+ enheder', iconBg: '#f4eefe', iconColor: '#8b51ef' },
-    { label: 'Inaktive brugere', value: s?.inactiveUsers ?? '–', icon: 'bi-person-dash', subtext: 'Ingen aktive enheder', iconBg: '#fef3e2', iconColor: '#dd8218' }
+    { label: 'Brugere i alt', value: s?.totalEmployees ?? '–', icon: 'bi-people', subtext: `${s?.departments.length ?? 0} afdelinger`, iconBg: '#eef2fb', iconColor: '#7184b7' },
+    { label: 'Aktive brugere', value: s?.activeEmployees ?? '–', icon: 'bi-person-check', subtext: `${pct(s?.activeEmployees)}% af alle brugere`, iconBg: '#e9f9ef', iconColor: '#22c55e' },
+    { label: 'Flere enheder', value: s?.multiDeviceEmployees ?? '–', icon: 'bi-laptop', subtext: 'Brugere med 2+ enheder', iconBg: '#f4eefe', iconColor: '#8b51ef' },
+    { label: 'Inaktive brugere', value: s?.inactiveEmployees ?? '–', icon: 'bi-person-dash', subtext: 'Ingen aktive enheder', iconBg: '#fef3e2', iconColor: '#dd8218' }
   ]
 })
 
 async function loadStats() {
   try {
-    stats.value = await userApi.getStats()
+    stats.value = await employeeApi.getStats()
   } catch {
     notify.error('Kunne ikke hente nøgletal')
   }
@@ -66,7 +66,7 @@ async function loadUsers() {
   loading.value = true
   error.value = null
   try {
-    result.value = await userApi.search(
+    result.value = await employeeApi.search(
       { search: search.value.trim(), department: department.value, active: active.value },
       page.value,
       pageSize

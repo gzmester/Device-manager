@@ -8,8 +8,10 @@ namespace DeviceManager.Core.Interfaces.Services;
 /// </summary>
 public interface IApiKeyService
 {
-    Task<ApiKey> CreateAsync(int roleId, string? description, DateTime? expiresAt);
+    Task<(ApiKey Key, string RawKey)> CreateAsync(int roleId, string? description, DateTime? expiresAt);
+    Task<(ApiKey Key, string RawKey)> RotateAsync(int id);
     Task<ApiKey?> ValidateAsync(string rawApiKey);
     Task DeactivateAsync(int id);
     Task<IEnumerable<ApiKey>> GetAllAsync();
+    Task<ApiKey?> GetByIdAsync(int id);
 }

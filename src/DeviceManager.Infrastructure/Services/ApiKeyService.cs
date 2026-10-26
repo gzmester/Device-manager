@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using DeviceManager.Core.Entities;
+using DeviceManager.Core.Exceptions;
 using DeviceManager.Core.Interfaces.Repositories;
 using DeviceManager.Core.Interfaces.Services;
 
@@ -8,7 +9,7 @@ namespace DeviceManager.Infrastructure.Services;
 
 /// <summary>
 /// Implementering af IApiKeyService.
-/// Håndterer oprettelse, validering og deaktivering af API-nøgler.
+/// Håndterer oprettelse, rotering, validering og deaktivering af API-nøgler.
 /// Nøgler hashes med SHA-256, prefix gemmes separat for hurtigt opslag.
 /// </summary>
 public class ApiKeyService : IApiKeyService
@@ -22,17 +23,37 @@ public class ApiKeyService : IApiKeyService
         _roleRepository = roleRepository;
     }
 
-    public async Task<ApiKey> CreateAsync(int roleId, string? description, DateTime? expiresAt)
+    public async Task<(ApiKey Key, string RawKey)> CreateAsync(int roleId, string? description, DateTime? expiresAt)
     {
-        // Generer API-nøgle med prefix "tbx_"
+        // Valider at rolle eksisterer
+        _ = await _roleRepository.GetByIdAsync(roleId)
+            ?? throw new NotFoundException(nameof(Role), roleId);
+
+        var (apiKey, rawKey) = GenerateKey(roleId, description, expiresAt);
+        return (await _apiKeyRepository.AddAsync(apiKey), rawKey);
+    }
+
+    public async Task<(ApiKey Key, string RawKey)> RotateAsync(int id)
+    {
+        var existing = await _apiKeyRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException(nameof(ApiKey), id);
+
+        // Deaktivér gammel nøgle og generér ny med samme rolle/udløb
+        existing.IsActive = false;
+        await _apiKeyRepository.UpdateAsync(existing);
+
+        var (apiKey, rawKey) = GenerateKey(existing.RoleId, existing.Description, existing.ExpiresAt);
+        return (await _apiKeyRepository.AddAsync(apiKey), rawKey);
+    }
+
+    private static (ApiKey Key, string RawKey) GenerateKey(int roleId, string? description, DateTime? expiresAt)
+    {
         var rawKey = $"tbx_{Convert.ToBase64String(Guid.NewGuid().ToByteArray()).Replace("/", "_").Replace("+", "-")[..20]}";
-        var prefix = rawKey[..8];
-        var hash = ComputeSha256Hash(rawKey);
 
         var apiKey = new ApiKey
         {
-            KeyPrefix = prefix,
-            KeyHash = hash,
+            KeyPrefix = rawKey[..8],
+            KeyHash = ComputeSha256Hash(rawKey),
             RoleId = roleId,
             Description = description,
             CreatedAt = DateTime.UtcNow,
@@ -40,7 +61,7 @@ public class ApiKeyService : IApiKeyService
             IsActive = true
         };
 
-        return await _apiKeyRepository.AddAsync(apiKey);
+        return (apiKey, rawKey);
     }
 
     public async Task<ApiKey?> ValidateAsync(string rawApiKey)
@@ -49,7 +70,7 @@ public class ApiKeyService : IApiKeyService
         var hash = ComputeSha256Hash(rawApiKey);
 
         var apiKey = await _apiKeyRepository.GetByKeyPrefixAsync(prefix);
-        if (apiKey is null || !apiKey.IsActive) return null;
+        if (apiKey is null || apiKey.IsActive != true) return null;
         if (apiKey.ExpiresAt.HasValue && apiKey.ExpiresAt < DateTime.UtcNow) return null;
         if (apiKey.KeyHash != hash) return null;
 
@@ -57,10 +78,17 @@ public class ApiKeyService : IApiKeyService
     }
 
     public async Task DeactivateAsync(int id)
-        => await _apiKeyRepository.DeactivateAsync(id);
+    {
+        var key = await _apiKeyRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException(nameof(ApiKey), id);
+        await _apiKeyRepository.DeactivateAsync(key.Id);
+    }
 
     public async Task<IEnumerable<ApiKey>> GetAllAsync()
         => await _apiKeyRepository.GetAllAsync();
+
+    public async Task<ApiKey?> GetByIdAsync(int id)
+        => await _apiKeyRepository.GetByIdAsync(id);
 
     private static string ComputeSha256Hash(string input)
     {

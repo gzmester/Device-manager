@@ -19,8 +19,23 @@ public class ApiKeyMiddleware
 
     public async Task InvokeAsync(HttpContext context, IApiKeyService apiKeyService)
     {
-        // Spring over endpoints der ikke kræver auth (fx Swagger, health check)
+        // Spring over CORS-preflight (OPTIONS) — UseCors håndterer dem,
+        // og ellers ville denne middleware returnere 401 før CORS-headers sættes.
+        if (string.Equals(context.Request.Method, "OPTIONS", StringComparison.OrdinalIgnoreCase))
+        {
+            await _next(context);
+            return;
+        }
+
+        // Spring over endpoints der ikke kræver auth (fx Swagger, health check, login/refresh)
         if (IsPublicEndpoint(context.Request.Path))
+        {
+            await _next(context);
+            return;
+        }
+
+        // Hvis JWT allerede har autentificeret brugeren (ClaimsPrincipal sat) → OK!
+        if (context.User.Identity?.IsAuthenticated == true)
         {
             await _next(context);
             return;
@@ -43,7 +58,18 @@ public class ApiKeyMiddleware
             return;
         }
 
-        // Gem API-nøgle info i HttpContext til senere brug (authorization, logging)
+        // Byg ClaimsPrincipal — krævet for at RequireAuthorization-endpoints accepterer ApiKey-kald
+        var roleName = validatedKey.Role?.Name ?? "viewer";
+        var claims = new List<System.Security.Claims.Claim>
+        {
+            new(System.Security.Claims.ClaimTypes.NameIdentifier, validatedKey.Id.ToString()),
+            new(System.Security.Claims.ClaimTypes.Role, roleName),
+            new("auth_type", "api_key"),
+            new("key_prefix", validatedKey.KeyPrefix)
+        };
+        var identity = new System.Security.Claims.ClaimsIdentity(claims, "ApiKey");
+        context.User = new System.Security.Claims.ClaimsPrincipal(identity);
+
         context.Items["ApiKey"] = validatedKey;
         context.Items["RoleId"] = validatedKey.RoleId;
 
@@ -53,7 +79,11 @@ public class ApiKeyMiddleware
     private static bool IsPublicEndpoint(PathString path)
     {
         return path.StartsWithSegments("/swagger")
+            || path.StartsWithSegments("/scalar")
             || path.StartsWithSegments("/openapi")
-            || path.StartsWithSegments("/health");
+            || path.StartsWithSegments("/health")
+            || path.StartsWithSegments("/api/v1/auth/login")
+            || path.StartsWithSegments("/api/v1/auth/refresh")
+            || path.StartsWithSegments("/api/v1/auth/logout");
     }
 }

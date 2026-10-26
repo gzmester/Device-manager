@@ -10,11 +10,10 @@ defineProps({
 const emit = defineEmits(['select'])
 
 const fields = [
-    { key: 'name', label: 'Navn' },
     { key: 'auid', label: 'AUID' },
     { key: 'department', label: 'Afdeling' },
     { key: 'deviceCount', label: 'Enheder' },
-    { key: 'lastLogon', label: 'Seneste logon' },
+    { key: 'lastDeviceLogon', label: 'Seneste enhedslogon' },
     { key: 'isActive', label: 'Status' }
 ]
 </script>
@@ -37,8 +36,8 @@ const fields = [
                 <div class="text-center my-4"><BSpinner small /> Henter brugere...</div>
             </template>
 
-            <template #cell(name)="{ value }">
-                <span class="fw-semibold">{{ value || '—' }}</span>
+            <template #cell(auid)="{ value }">
+                <span class="fw-semibold">{{ value }}</span>
             </template>
 
             <template #cell(department)="{ value }">
@@ -49,7 +48,7 @@ const fields = [
                 <span class="device-count">{{ value }}</span>
             </template>
 
-            <template #cell(lastLogon)="{ value }">
+            <template #cell(lastDeviceLogon)="{ value }">
                 {{ formatDate(value) }}
             </template>
 

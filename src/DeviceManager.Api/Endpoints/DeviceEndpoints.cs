@@ -1,10 +1,11 @@
 using DeviceManager.Core.Entities;
+using DeviceManager.Core.Interfaces.Repositories;
 using DeviceManager.Core.Interfaces.Services;
 
 namespace DeviceManager.Api.Endpoints;
 
 /// <summary>
-/// Minimal API endpoints for enhedsoperationer (itreg).
+/// Minimal API endpoints for enhedsoperationer (devices).
 /// Demonstrerer Clean Architecture: endpoints kalder kun services via interfaces.
 /// </summary>
 public static class DeviceEndpoints
@@ -20,13 +21,32 @@ public static class DeviceEndpoints
             IDeviceService deviceService,
             string? search, int page = 1, int pageSize = 25) =>
         {
-            var result = search is not null
-                ? await deviceService.SearchAsync(search, page, pageSize)
-                : await deviceService.SearchAsync("", page, pageSize);
+            var result = await deviceService.SearchAsync(search ?? "", page, pageSize);
             return Results.Ok(result);
         })
         .WithName("GetDevices")
-        .WithSummary("Søg i enheder");
+        .WithSummary("Søg i enheder (pagineret)");
+
+        // GET /api/v1/devices/stats — OBS: skal ligge FØR /{id:int} (ruteflitk)
+        group.MapGet("/stats", async (IDeviceRepository deviceRepository) =>
+        {
+            var devices = await deviceRepository.GetAllAsync();
+            var stats = new
+            {
+                totalDevices = devices.Count(),
+                activeDevices = devices.Count(d => d.DeviceActive == true),
+                byCategory = devices.GroupBy(d => d.Category?.Name ?? "Ikke sat")
+                                    .Select(g => new { category = g.Key, count = g.Count() })
+                                    .OrderByDescending(x => x.count),
+                currentStatus = devices.GroupBy(d => d.DeviceStatusLogs
+                                            .OrderByDescending(l => l.Date).FirstOrDefault()?.Status?.Name ?? "Ukendt")
+                                       .Select(g => new { status = g.Key, count = g.Count() })
+                                       .OrderByDescending(x => x.count)
+            };
+            return Results.Ok(stats);
+        })
+        .WithName("GetDeviceStats")
+        .WithSummary("Statistik over enheder (kategori, status, aktiv)");
 
         // GET /api/v1/devices/{id}
         group.MapGet("/{id:int}", async (
@@ -58,9 +78,64 @@ public static class DeviceEndpoints
         .WithName("GetDeviceByHostname")
         .WithSummary("Hent enhed via hostname");
 
+        // GET /api/v1/devices/status/{status}
+        group.MapGet("/status/{status}", async (
+            string status, IDeviceService deviceService) =>
+        {
+            var devices = await deviceService.GetByStatusAsync(status);
+            return Results.Ok(new { status, total = devices.Count(), devices });
+        })
+        .WithName("GetDevicesByStatus")
+        .WithSummary("Hent enheder via status (fx Aktiv, Til_Refurb)");
+
+        // GET /api/v1/devices/department/{department}
+        group.MapGet("/department/{department}", async (
+            string department, IDeviceService deviceService) =>
+        {
+            var devices = await deviceService.GetByDepartmentAsync(department);
+            return Results.Ok(new { department, total = devices.Count(), devices });
+        })
+        .WithName("GetDevicesByDepartment")
+        .WithSummary("Hent enheder tildelt en afdeling");
+
+        // GET /api/v1/devices/auid/{auid} — enheder tilknyttet en bruger
+        group.MapGet("/auid/{auid}", async (
+            string auid, IDeviceRepository deviceRepository) =>
+        {
+            var devices = await deviceRepository.GetAllAsync();
+            var userDevices = devices.Where(d => d.DeviceUsers.Any(u => u.Auid == auid)).ToList();
+            return Results.Ok(new { auid, total = userDevices.Count, devices = userDevices });
+        })
+        .WithName("GetDevicesByAuid")
+        .WithSummary("Hent enheder tildelt en bruger (AUID)");
+
+        // GET /api/v1/devices/{id}/users — tildelingshistorik
+        group.MapGet("/{id:int}/users", async (
+            int id, IDeviceRepository deviceRepository) =>
+        {
+            var device = await deviceRepository.GetByIdAsync(id);
+            if (device is null) return Results.NotFound();
+            var users = device.DeviceUsers.OrderByDescending(u => u.AssignedDate).ToList();
+            return Results.Ok(new { deviceId = id, total = users.Count, users });
+        })
+        .WithName("GetDeviceUsers")
+        .WithSummary("Hent bruger-tildelinger for enhed");
+
+        // GET /api/v1/devices/{id}/statuslogs — statushistorik
+        group.MapGet("/{id:int}/statuslogs", async (
+            int id, IDeviceRepository deviceRepository) =>
+        {
+            var device = await deviceRepository.GetByIdAsync(id);
+            if (device is null) return Results.NotFound();
+            var logs = device.DeviceStatusLogs.OrderByDescending(l => l.Date).ToList();
+            return Results.Ok(new { deviceId = id, total = logs.Count, logs });
+        })
+        .WithName("GetDeviceStatusLogs")
+        .WithSummary("Hent statushistorik for enhed");
+
         // POST /api/v1/devices
         group.MapPost("/", async (
-            Itreg device, IDeviceService deviceService) =>
+            Device device, IDeviceService deviceService) =>
         {
             var created = await deviceService.CreateAsync(device);
             return Results.Created($"/api/v1/devices/{created.Id}", created);
@@ -70,13 +145,27 @@ public static class DeviceEndpoints
 
         // PUT /api/v1/devices/{id}
         group.MapPut("/{id:int}", async (
-            int id, Itreg device, IDeviceService deviceService) =>
+            int id, Device device, IDeviceService deviceService) =>
         {
             var existing = await deviceService.GetByIdAsync(id);
             if (existing is null) return Results.NotFound();
 
-            device.Id = id;
-            await deviceService.UpdateAsync(device);
+            // Opdater felter på den trackede entity — undgå EF tracking-konflikt
+            existing.Hostname = device.Hostname;
+            existing.SerialNumber = device.SerialNumber;
+            existing.Imei = device.Imei;
+            existing.ModelName = device.ModelName;
+            existing.DeviceActive = device.DeviceActive;
+            existing.CategoryId = device.CategoryId;
+            existing.OsId = device.OsId;
+            existing.ItDepartmentId = device.ItDepartmentId;
+            existing.Comment = device.Comment;
+            existing.Registration = device.Registration;
+            existing.BssDate = device.BssDate;
+            existing.Warranty = device.Warranty;
+            existing.DeviceLogon = device.DeviceLogon;
+
+            await deviceService.UpdateAsync(existing);
             return Results.NoContent();
         })
         .WithName("UpdateDevice")
@@ -90,7 +179,7 @@ public static class DeviceEndpoints
             return Results.NoContent();
         })
         .WithName("UpdateDeviceStatus")
-        .WithSummary("Opdater enhedsstatus");
+        .WithSummary("Opdater enhedsstatus (tilføjer til statushistorik)");
 
         // DELETE /api/v1/devices/{id}
         group.MapDelete("/{id:int}", async (

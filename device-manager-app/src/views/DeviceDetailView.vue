@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDeviceStore } from '@/stores/devices'
 import { DEVICE_STATUSES, statusVariant, statusLabel } from '@/constants/deviceStatus'
@@ -11,6 +11,17 @@ import {
 const route = useRoute()
 const router = useRouter()
 const deviceStore = useDeviceStore()
+
+// Normaliseret model: status er seneste post i statusloggen, bruger er seneste tildeling
+const device = computed(() => deviceStore.currentDevice)
+const currentStatus = computed(() =>
+  [...(device.value?.deviceStatusLogs ?? [])]
+    .sort((a, b) => new Date(b.date) - new Date(a.date) || b.id - a.id)[0]?.status?.name
+)
+const assignedUser = computed(() =>
+  [...(device.value?.deviceUsers ?? [])]
+    .sort((a, b) => new Date(b.assignedDate) - new Date(a.assignedDate))[0]
+)
 
 // Gå tilbage til siden man kom fra (fx Users); ellers til enhedslisten
 function goBack() {
@@ -38,8 +49,8 @@ onMounted(() => {
       {{ deviceStore.error }}
     </BAlert>
 
-    <template v-else-if="deviceStore.currentDevice">
-      <h1>{{ deviceStore.currentDevice.hostname }}</h1>
+    <template v-else-if="device">
+      <h1>{{ device.hostname }}</h1>
 
       <BRow>
         <BCol cols="12" md="8">
@@ -48,31 +59,31 @@ onMounted(() => {
               <BTbody>
                 <BTr>
                   <BTd class="fw-bold w-25">Hostname</BTd>
-                  <BTd>{{ deviceStore.currentDevice.hostname }}</BTd>
+                  <BTd>{{ device.hostname }}</BTd>
                 </BTr>
                 <BTr>
                   <BTd class="fw-bold">Serienummer</BTd>
-                  <BTd>{{ deviceStore.currentDevice.serialNumber }}</BTd>
+                  <BTd>{{ device.serialNumber }}</BTd>
                 </BTr>
                 <BTr>
                   <BTd class="fw-bold">Status</BTd>
                   <BTd>
-                    <BBadge :variant="statusVariant(deviceStore.currentDevice.status)">
-                      {{ statusLabel(deviceStore.currentDevice.status) }}
+                    <BBadge :variant="statusVariant(currentStatus)">
+                      {{ statusLabel(currentStatus) }}
                     </BBadge>
                   </BTd>
                 </BTr>
                 <BTr>
                   <BTd class="fw-bold">Kategori</BTd>
-                  <BTd>{{ deviceStore.currentDevice.category }}</BTd>
+                  <BTd>{{ device.category?.name || "—" }}</BTd>
                 </BTr>
                 <BTr>
                   <BTd class="fw-bold">OS</BTd>
-                  <BTd>{{ deviceStore.currentDevice.os }}</BTd>
+                  <BTd>{{ device.os?.name || "—" }}</BTd>
                 </BTr>
                 <BTr>
                   <BTd class="fw-bold">Model</BTd>
-                  <BTd>{{ deviceStore.currentDevice.modelName }}</BTd>
+                  <BTd>{{ device.modelName || "—" }}</BTd>
                 </BTr>
               </BTbody>
             </BTableSimple>
@@ -81,10 +92,11 @@ onMounted(() => {
 
         <BCol cols="12" md="4">
           <BCard header="Bruger" class="mb-3">
-            <p><strong>AUID:</strong> {{ deviceStore.currentDevice.auid }}</p>
-            <p><strong>Navn:</strong> {{ deviceStore.currentDevice.name }}</p>
-            <p><strong>Email:</strong> {{ deviceStore.currentDevice.userEmail }}</p>
-            <p><strong>Afdeling:</strong> {{ deviceStore.currentDevice.department }}</p>
+            <template v-if="assignedUser">
+              <p><strong>AUID:</strong> {{ assignedUser.auid }}</p>
+              <p><strong>Afdeling:</strong> {{ assignedUser.department?.name || "Ukendt" }}</p>
+            </template>
+            <p v-else class="text-muted mb-0">Ingen bruger tildelt</p>
           </BCard>
 
           <BCard header="Handlinger">
@@ -92,8 +104,8 @@ onMounted(() => {
               <BDropdownItem
                 v-for="status in DEVICE_STATUSES"
                 :key="status.value"
-                :disabled="status.value === deviceStore.currentDevice.status"
-                @click="deviceStore.updateStatus(deviceStore.currentDevice.id, status.value)"
+                :disabled="status.value === currentStatus"
+                @click="deviceStore.updateStatus(device.id, status.value)"
               >
                 {{ status.text }}
               </BDropdownItem>

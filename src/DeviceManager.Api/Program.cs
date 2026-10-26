@@ -1,9 +1,16 @@
+using System.Text;
 using DeviceManager.Api.Configuration;
 using DeviceManager.Api.Endpoints;
 using DeviceManager.Api.Middleware;
+using DeviceManager.Core.Interfaces.Repositories;
+using DeviceManager.Core.Interfaces.Services;
 using DeviceManager.Infrastructure.Data;
+using DeviceManager.Infrastructure.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using DotNetEnv;
+using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
+using DotNetEnv;;
 
 // ═══════════════════════════════════════════════════════════
 // LOAD .env — secrets må IKKE hardcodes
@@ -31,7 +38,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
         connectionString,
         ServerVersion.AutoDetect(connectionString)
-    ));
+    )
+    // DB bruger snake_case-navne (device_users, key_hash, created_at...) —
+    // NamingConventions sørger for at mappe PascalCase-properties korrekt
+    .UseSnakeCaseNamingConvention());
 
 // Repositories — Infrastructure implementeringer af Core-interfaces
 builder.Services.AddRepositories();
@@ -39,22 +49,127 @@ builder.Services.AddRepositories();
 // Services — Infrastructure implementeringer af Core-interfaces
 builder.Services.AddApplicationServices();
 
-// OpenAPI / Swagger
-builder.Services.AddOpenApi();
+// ═════════════════════════════════════════════════════════
+// JWT-AUTHENTICATION — Bearer-tokens fra /auth/login
+// ═════════════════════════════════════════════════════════
+var jwtKey = Env.GetString("JWT_KEY");
+var jwtIssuer = Env.GetString("JWT_ISSUER", "devicemanager-api");
+var jwtAudience = Env.GetString("JWT_AUDIENCE", "devicemanager-frontend");
 
-// CORS — tillad Vue frontend i development
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ClockSkew = TimeSpan.FromSeconds(30)   // Tolerér små ur-forskelle
+        };
+    });
+builder.Services.AddAuthorization();
+
+// ═════════════════════════════════════════════════════════
+// AUTH SERVICE — login, JWT, refresh-tokens
+// ═════════════════════════════════════════════════════════
+builder.Services.AddScoped<IAuthService>(sp =>
+    new AuthService(
+        sp.GetRequiredService<IUserRepository>(),
+        sp.GetRequiredService<IRefreshTokenRepository>(),
+        sp.GetRequiredService<IRoleRepository>(),
+        jwtKey, jwtIssuer, jwtAudience,
+        Env.GetInt("JWT_EXPIRES_MINUTES", 8),
+        Env.GetInt("JWT_REFRESH_DAYS", 7)));
+
+// JSON — undgå cirkulære referencer ved serialisering af navigation properties
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+    options.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+});
+
+// OpenAPI / Swagger
+builder.Services.AddOpenApi(options =>
+{
+    // Security-schemes så Scalar/Swagger-UI kan teste med API-nøgle ELLER JWT
+    options.AddDocumentTransformer((document, context, ct) =>
+    {
+        document.Components ??= new();
+        document.Components.SecuritySchemes = new Dictionary<string, Microsoft.OpenApi.Models.OpenApiSecurityScheme>
+        {
+            ["ApiKey"] = new()
+            {
+                Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
+                In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+                Name = "X-API-Key",
+                Description = "API-nøgle (tbx_...) — machine-to-machine"
+            },
+            ["Bearer"] = new()
+            {
+                Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT",
+                Description = "JWT fra POST /api/v1/auth/login — bruger-login"
+            }
+        };
+
+        // Anvend globalt (offentlige endpoints som /health ignorerer det)
+        document.SecurityRequirements.Add(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+        {
+            [new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            {
+                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                {
+                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Id = "ApiKey"
+                }
+            }] = Array.Empty<string>()
+        });
+        document.SecurityRequirements.Add(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+        {
+            [new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            {
+                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                {
+                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            }] = Array.Empty<string>()
+        });
+
+        return Task.CompletedTask;
+    });
+});
+
+// CORS — tillad Vue frontend (development + production)
+// CORS_ORIGINS i .env: kommasepareret liste af tilladte origins.
+// Default: http://localhost:5173,http://localhost:5174 (Vite dev)
+// Tilføj fx http://localhost:3000, http://192.168.0.42:5173 hvis teamet kører derfra.
+var corsOrigins = Env.GetString("CORS_ORIGINS",
+    "http://localhost:5173,http://localhost:5174")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("VueApp", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")  // Vite dev server
+        policy.WithOrigins(corsOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
-              .AllowCredentials();
+              .AllowCredentials();  // kræves for HttpOnly refresh-cookie
     });
 });
 
 var app = builder.Build();
+
+// UseAuthentication/UseAuthorization SKAL køre tidligt — ellers evaluerer
+// AuthorizationMiddleware (auto-placeret efter UseRouting) context.User før JWT er læst
+app.UseAuthentication();
+app.UseAuthorization();
 
 // ═══════════════════════════════════════════════════════════
 // MIDDLEWARE PIPELINE
@@ -63,39 +178,56 @@ var app = builder.Build();
 // Global error handling (først i pipeline)
 app.UseMiddleware<ErrorHandlerMiddleware>();
 
-// CORS
+// CORS — SKAL køre FØR ApiKeyMiddleware, så browser-preflight (OPTIONS)
+// får de rigtige access-control-headers uden at blive blokeret af auth-check.
+// UseCors håndterer OPTIONS-anmodninger automatisk og kortslutter pipeline.
 app.UseCors("VueApp");
 
-// API-nøgle autentifikation + audit logging
-// Kræver tabellerne api_keys og api_request_log. Sæt AUTH_ENABLED=false i .env
-// for at køre uden (fx mod en database der kun har itreg).
+// API-nøgle-auth + audit logging — køres efter CORS så preflight slipper igennem.
+// AUTH_ENABLED=false i .env slår begge fra (kun til lokal udvikling uden login/API-nøgle).
 if (Env.GetBool("AUTH_ENABLED", true))
 {
     app.UseMiddleware<ApiKeyMiddleware>();
     app.UseMiddleware<RequestLoggingMiddleware>();
 }
 
-// Swagger i development
-if (app.Environment.IsDevelopment())
+// OpenAPI-spec + Scalar API-docs — tilgængelig i dev OG prod (I vil bruge den til
+// projekterne, så API-docs skal kunne ses live, ikke kun lokalt).
+// Brug miljøvariablen ENABLE_API_DOCS=false til at slå fra i rigtig prod.
+if (app.Environment.IsDevelopment() || Env.GetString("ENABLE_API_DOCS", "true") != "false")
 {
     app.MapOpenApi();
-    app.UseSwaggerUI(options =>
+
+    // Scalar — interaktiv API-docs-ui (erstatter Swagger UI):
+    // Understøtter både X-API-Key og Bearer/JWT direkte i browseren,
+    // så man kan teste alle endpoints fra UI-et.
+    app.MapScalarApiReference(options =>
     {
-        options.SwaggerEndpoint("/openapi/v1.json", "Device Manager API v1");
+        options
+            .WithTitle("Device Manager API v1")
+            .WithTheme(ScalarTheme.Purple);
     });
 }
 
-// HTTPS redirect
-app.UseHttpsRedirection();
+// HTTPS redirect — bag Traefik er requestet allerede HTTPS, så dette bliver no-op i prod.
+// Aktiv i dev når man kører uden proxy.
+if (!app.Environment.IsProduction())
+{
+    app.UseHttpsRedirection();
+}
 
 // ═══════════════════════════════════════════════════════════
 // ENDPOINTS — Minimal API
 // ═══════════════════════════════════════════════════════════
 
+app.MapAuthEndpoints();
 app.MapDeviceEndpoints();
-app.MapUserEndpoints();
+app.MapEmployeeEndpoints();
 app.MapApiKeyEndpoints();
 app.MapSettingEndpoints();
+app.MapRoleEndpoints();
+app.MapAllLookupEndpoints();
+app.MapSyncEndpoints();
 
 // Health check endpoint
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy", timestamp = DateTime.UtcNow }))
