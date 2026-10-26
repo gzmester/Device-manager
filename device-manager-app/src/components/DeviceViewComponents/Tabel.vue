@@ -1,8 +1,34 @@
 <script setup>
 import { BTable } from 'bootstrap-vue-next';
-const deviceStore = defineProps({
-    devices: {type: Array, default: () => []}
+const props = defineProps({
+    devices: {type: Array, default: () => []},
+    itDepartments: {type: Array, default: () => []},
+    departments: {type: Array, default: () => []}
 })
+
+function currentAssignment(device)
+{
+    const sorted = [...device.deviceUsers].sort((a,b) => new Date(b.assignedDate) - new Date(a.assignedDate))
+    return sorted[0]
+}
+
+function currentUser(device)
+{
+    return currentAssignment(device)?.auid
+}
+
+function nameOfCurrentDepartment(device)
+{
+    const departmentId = currentAssignment(device)?.departmentId
+    const name = props.departments.find(n => n.id === departmentId)?.name
+    return name
+}
+
+function departmentName(id)
+{
+    const name = props.itDepartments.find(d => d.id === id)?.name
+    return name
+}
 </script>
 
 <template>
@@ -12,17 +38,36 @@ const deviceStore = defineProps({
           :fields="[
             { key: 'hostname', label: 'Hostname' },
             { key: 'serialNumber', label: 'Serienummer' },
-            { key: 'model', label: 'Model' },
+            { key: 'modelName', label: 'Model' },
             { key: 'category', label: 'Kategori' },
-            { key: 'status', label: 'Status' },
-            { key: 'name', label: 'Bruger' },
+            { key: 'deviceActive', label: 'Status' },
+            { key: 'deviceUsers', label: 'Bruger' },
             { key: 'department', label: 'Afdeling' },
-            { key: 'dato', label: 'Dato'}
+            { key: 'createdDate', label: 'Dato'}
           ]"
           hover
           responsive
           @row-clicked="(item) => $router.push(`/devices/${item.id}`)"
-        />
+        >
+        <template #cell(category)="data">
+            <span>{{ data.item.category?.name || 'Ukendt' }}</span>
+        </template>
+        <template #cell(createdDate)="data">
+            <span>{{  new Date(data.item.createdDate).toLocaleDateString('da-DK', { day: 'numeric', month: 'short', year: 'numeric'}) }}</span>
+        </template>
+        <template #cell(modelName)="data">
+            <span> {{ data.item.modelName || '-' }}</span>
+        </template>
+        <template #cell(deviceActive)="data">
+            <span> {{ data.item.deviceActive ? "Aktiv" : "Inaktiv" }}</span>
+        </template>
+        <template #cell(deviceUsers)="data">
+            <span>{{ currentUser(data.item) || '-'}}</span>
+        </template>
+        <template #cell(department)="data">
+            <span>{{ nameOfCurrentDepartment(data.item) || '-' }}</span>
+        </template>
+        </BTable>
       </div>
 </template>
 

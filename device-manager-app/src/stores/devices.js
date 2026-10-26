@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { deviceApi } from '@/api/devices'
+import { lookupApi } from '@/api/lookups'
 import { notify } from '@/composables/useNotify'
 
 /**
@@ -8,6 +9,8 @@ import { notify } from '@/composables/useNotify'
  */
 export const useDeviceStore = defineStore('devices', () => {
   const devices = ref([])
+  const itDepartments = ref([])
+  const departments = ref([])
   const currentDevice = ref(null)
   const loading = ref(false)
   const error = ref(null)
@@ -59,6 +62,32 @@ export const useDeviceStore = defineStore('devices', () => {
     }
   }
 
+  async function fetchItDepartments() {
+    loading.value = true
+    error.value = null
+    try {
+      itDepartments.value = await lookupApi.getItDepartments()
+    } 
+    catch (err) {
+      error.value = err.response?.data?.error || 'Kunne ikke hente afdelinger'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function fetchDepartments() {
+    loading.value = true
+    error.value = null
+    try {
+      departments.value = await lookupApi.getDepartments()
+    } 
+    catch (err) {
+      error.value = err.response?.data?.error || 'Kunne ikke hente afdelinger'
+    } finally {
+      loading.value = false
+    }
+  }
+
   async function updateStatus(id, status) {
     try {
       await deviceApi.updateStatus(id, status)
@@ -77,6 +106,8 @@ export const useDeviceStore = defineStore('devices', () => {
 
   return {
     devices,
+    itDepartments,
+    departments,
     currentDevice,
     loading,
     error,
@@ -88,6 +119,8 @@ export const useDeviceStore = defineStore('devices', () => {
     fetchBySerial,
     fetchById,
     updateStatus,
-    clearCurrent
+    clearCurrent,
+    fetchItDepartments,
+    fetchDepartments
   }
 })

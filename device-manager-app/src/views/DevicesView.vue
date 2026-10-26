@@ -15,8 +15,10 @@ const dateFrom = ref('')
 const dateTo = ref('')
 
 onMounted(() => {
-  // TODO: Hent alle enheder ved mount
-  // deviceStore.search('')
+  //Hent alle enheder ved mount
+  deviceStore.search('')
+  deviceStore.fetchItDepartments()
+  deviceStore.fetchDepartments()
 })
 
 function handleSearch() {
@@ -55,7 +57,7 @@ function handleSearch() {
         {{ deviceStore.error }}
       </BAlert>
 
-      <Tabel :devices="deviceStore.devices"/>
+      <Tabel :devices="deviceStore.devices" :itDepartments="deviceStore.itDepartments" :departments="deviceStore.departments"/>
     </div>
   </div>
 </template>
