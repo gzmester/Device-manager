@@ -1,10 +1,22 @@
 <script setup>
 import { onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useDeviceStore } from '@/stores/devices'
+import { DEVICE_STATUSES, statusVariant, statusLabel } from '@/constants/deviceStatus'
+import {
+  BButton, BSpinner, BAlert, BRow, BCol, BCard, BBadge,
+  BTableSimple, BTbody, BTr, BTd, BDropdown, BDropdownItem
+} from 'bootstrap-vue-next'
 
 const route = useRoute()
+const router = useRouter()
 const deviceStore = useDeviceStore()
+
+// Gå tilbage til siden man kom fra (fx Users); ellers til enhedslisten
+function goBack() {
+  if (window.history.state?.back) router.back()
+  else router.push('/devices')
+}
 
 onMounted(() => {
   const id = route.params.id
@@ -16,8 +28,8 @@ onMounted(() => {
 
 <template>
   <div>
-    <BButton variant="outline-secondary" to="/devices" class="mb-3">
-      ← Tilbage til enheder
+    <BButton variant="outline-secondary" class="mb-3" @click="goBack">
+      ← Tilbage
     </BButton>
 
     <BSpinner v-if="deviceStore.loading" class="d-block mx-auto" />
@@ -45,8 +57,8 @@ onMounted(() => {
                 <BTr>
                   <BTd class="fw-bold">Status</BTd>
                   <BTd>
-                    <BBadge :variant="deviceStore.currentDevice.status === 'Aktiv' ? 'success' : 'secondary'">
-                      {{ deviceStore.currentDevice.status }}
+                    <BBadge :variant="statusVariant(deviceStore.currentDevice.status)">
+                      {{ statusLabel(deviceStore.currentDevice.status) }}
                     </BBadge>
                   </BTd>
                 </BTr>
@@ -77,10 +89,14 @@ onMounted(() => {
 
           <BCard header="Handlinger">
             <BDropdown text="Skift status" variant="outline-primary" class="w-100">
-              <BDropdownItem @click="deviceStore.updateStatus(deviceStore.currentDevice.id, 'Aktiv')">Aktiv</BDropdownItem>
-              <BDropdownItem @click="deviceStore.updateStatus(deviceStore.currentDevice.id, 'Inaktiv')">Inaktiv</BDropdownItem>
-              <BDropdownItem @click="deviceStore.updateStatus(deviceStore.currentDevice.id, 'Skrotkassen')">Skrotkassen</BDropdownItem>
-              <BDropdownItem @click="deviceStore.updateStatus(deviceStore.currentDevice.id, 'TilRefurb')">Til Refurb</BDropdownItem>
+              <BDropdownItem
+                v-for="status in DEVICE_STATUSES"
+                :key="status.value"
+                :disabled="status.value === deviceStore.currentDevice.status"
+                @click="deviceStore.updateStatus(deviceStore.currentDevice.id, status.value)"
+              >
+                {{ status.text }}
+              </BDropdownItem>
             </BDropdown>
           </BCard>
         </BCol>

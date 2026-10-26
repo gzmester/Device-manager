@@ -27,6 +27,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         services.AddScoped<Core.Interfaces.Services.IDeviceService, Infrastructure.Services.DeviceService>();
+        services.AddScoped<Core.Interfaces.Services.IUserService, Infrastructure.Services.UserService>();
         services.AddScoped<Core.Interfaces.Services.IApiKeyService, Infrastructure.Services.ApiKeyService>();
         services.AddScoped<Core.Interfaces.Services.ISettingService, Infrastructure.Services.SettingService>();
         services.AddScoped<Core.Interfaces.Services.IIntuneSyncService, Infrastructure.Services.IntuneSyncService>();

@@ -1,13 +1,6 @@
 <script setup>
-const statusVariants = {
-  Aktiv: 'success',
-  Inaktiv: 'secondary',
-  Skrotkassen: 'danger',
-  TilRefurb: 'warning',
-  Paavej: 'info',
-  Lager: 'dark',
-  Reparation: 'warning'
-}
+import { BBadge } from 'bootstrap-vue-next'
+import { statusVariant, statusLabel } from '@/constants/deviceStatus'
 
 defineProps({
   status: {
@@ -18,7 +11,7 @@ defineProps({
 </script>
 
 <template>
-  <BBadge :variant="statusVariants[status] || 'secondary'">
-    {{ status }}
+  <BBadge :variant="statusVariant(status)">
+    {{ statusLabel(status) }}
   </BBadge>
 </template>

@@ -6,15 +6,7 @@ defineProps({
   }
 })
 
-const statusVariants = {
-  Aktiv: 'success',
-  Inaktiv: 'secondary',
-  Skrotkassen: 'danger',
-  TilRefurb: 'warning',
-  Paavej: 'info',
-  Lager: 'dark',
-  Reparation: 'warning'
-}
+import { statusVariant, statusLabel } from '@/constants/deviceStatus'
 </script>
 
 <template>
@@ -26,8 +18,8 @@ const statusVariants = {
           <p class="mb-1 text-muted">{{ device.serialNumber }}</p>
           <small>{{ device.category }} · {{ device.os }}</small>
         </div>
-        <BBadge :variant="statusVariants[device.status] || 'secondary'">
-          {{ device.status }}
+        <BBadge :variant="statusVariant(device.status)">
+          {{ statusLabel(device.status) }}
         </BBadge>
       </div>
       <hr v-if="device.name || device.department" />

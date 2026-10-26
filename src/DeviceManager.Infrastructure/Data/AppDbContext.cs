@@ -30,6 +30,30 @@ public class AppDbContext : DbContext
             entity.HasIndex(e => e.SerialNumber).HasDatabaseName("idx_serialnumber");
             entity.HasIndex(e => e.Hostname).HasDatabaseName("idx_hostname");
             entity.HasIndex(e => e.Auid).HasDatabaseName("idx_auid");
+
+            // Kolonnerne i databasen har tbl_-præfiks
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Hostname).HasColumnName("tbl_hostname");
+            entity.Property(e => e.SerialNumber).HasColumnName("tbl_serialnumber");
+            entity.Property(e => e.Imei).HasColumnName("tbl_imei");
+            entity.Property(e => e.Category).HasColumnName("tbl_category");
+            entity.Property(e => e.ModelName).HasColumnName("tbl_modelname");
+            entity.Property(e => e.Os).HasColumnName("tbl_os");
+            entity.Property(e => e.Auid).HasColumnName("tbl_auid");
+            entity.Property(e => e.Name).HasColumnName("tbl_name");
+            entity.Property(e => e.UserEmail).HasColumnName("tbl_useremail");
+            entity.Property(e => e.Department).HasColumnName("tbl_department");
+            entity.Property(e => e.UserActive).HasColumnName("tbl_useractive");
+            entity.Property(e => e.DeviceActive).HasColumnName("tbl_deviceactive");
+            entity.Property(e => e.Status).HasColumnName("tbl_status");
+            entity.Property(e => e.Comment).HasColumnName("tbl_comment");
+            entity.Property(e => e.ItDept).HasColumnName("tbl_itdept");
+            entity.Property(e => e.Modifier).HasColumnName("tbl_modifier");
+            entity.Property(e => e.UserLogon).HasColumnName("tbl_userlogon");
+            entity.Property(e => e.DeviceLogon).HasColumnName("tbl_devicelogon");
+            entity.Property(e => e.Registration).HasColumnName("tbl_registration");
+            entity.Property(e => e.BssDate).HasColumnName("tbl_bssdate");
+            entity.Property(e => e.Warranty).HasColumnName("tbl_warrenty");
         });
 
         // Role — brugerroller

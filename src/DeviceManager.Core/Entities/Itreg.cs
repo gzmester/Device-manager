@@ -10,7 +10,7 @@ public class Itreg
 
     // Identitet & hardware
     public string Hostname { get; set; } = string.Empty;
-    public string SerialNumber { get; set; } = string.Empty;
+    public string? SerialNumber { get; set; }
     public string? Imei { get; set; }
     public string Category { get; set; } = string.Empty;
     public string? ModelName { get; set; }
@@ -29,11 +29,11 @@ public class Itreg
     public string? Comment { get; set; }
     public string? ItDept { get; set; }
     public string? Modifier { get; set; }
-    public string? UserLogon { get; set; }
-    public string? DeviceLogon { get; set; }
+    public DateTime? UserLogon { get; set; }
+    public DateTime? DeviceLogon { get; set; }
 
     // Datoer & garanti
     public DateTime? Registration { get; set; }
     public DateTime? BssDate { get; set; }
-    public string? Warranty { get; set; }
+    public DateTime? Warranty { get; set; }
 }

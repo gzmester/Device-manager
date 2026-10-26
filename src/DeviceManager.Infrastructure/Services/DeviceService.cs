@@ -1,4 +1,5 @@
 using DeviceManager.Core.Entities;
+using DeviceManager.Core.Enums;
 using DeviceManager.Core.Exceptions;
 using DeviceManager.Core.Interfaces.Repositories;
 using DeviceManager.Core.Interfaces.Services;
@@ -44,6 +45,12 @@ public class DeviceService : IDeviceService
 
     public async Task UpdateStatusAsync(int id, string status)
     {
+        if (!Enum.TryParse<DeviceStatus>(status, ignoreCase: false, out _) || int.TryParse(status, out _))
+            throw new ValidationException(new Dictionary<string, string[]>
+            {
+                ["status"] = [$"Ugyldig status. Gyldige værdier: {string.Join(", ", Enum.GetNames<DeviceStatus>())}"]
+            });
+
         var device = await _deviceRepository.GetByIdAsync(id)
             ?? throw new NotFoundException(nameof(Itreg), id);
         device.Status = status;

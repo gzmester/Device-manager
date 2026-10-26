@@ -66,11 +66,14 @@ app.UseMiddleware<ErrorHandlerMiddleware>();
 // CORS
 app.UseCors("VueApp");
 
-// API-nøgle autentifikation
-app.UseMiddleware<ApiKeyMiddleware>();
-
-// Audit logging
-app.UseMiddleware<RequestLoggingMiddleware>();
+// API-nøgle autentifikation + audit logging
+// Kræver tabellerne api_keys og api_request_log. Sæt AUTH_ENABLED=false i .env
+// for at køre uden (fx mod en database der kun har itreg).
+if (Env.GetBool("AUTH_ENABLED", true))
+{
+    app.UseMiddleware<ApiKeyMiddleware>();
+    app.UseMiddleware<RequestLoggingMiddleware>();
+}
 
 // Swagger i development
 if (app.Environment.IsDevelopment())
@@ -90,6 +93,7 @@ app.UseHttpsRedirection();
 // ═══════════════════════════════════════════════════════════
 
 app.MapDeviceEndpoints();
+app.MapUserEndpoints();
 app.MapApiKeyEndpoints();
 app.MapSettingEndpoints();
 
