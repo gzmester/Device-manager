@@ -3,7 +3,7 @@
  * @property {number} id
  * @property {string} hostname
  * @property {string} serialNumber
- * @property {string} status - Aktiv, Inaktiv, Skrotkassen, TilRefurb
+ * @property {string} status - Se DEVICE_STATUSES i constants/deviceStatus.js (fx Aktiv, Til_Refurb)
  * @property {string} category - PC, Mac, Phone, Tablet, iPad
  * @property {string} [modelName]
  * @property {string} [os]

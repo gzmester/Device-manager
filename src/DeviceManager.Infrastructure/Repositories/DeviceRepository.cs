@@ -1,4 +1,5 @@
 using DeviceManager.Core.Entities;
+using DeviceManager.Core.Exceptions;
 using DeviceManager.Core.Interfaces.Repositories;
 using DeviceManager.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -79,7 +80,10 @@ public class DeviceRepository : Repository<Device>, IDeviceRepository
     {
         var statusEntity = await _context.Statuses
             .FirstOrDefaultAsync(s => s.Name == status)
-            ?? throw new InvalidOperationException($"Ukendt status: '{status}'");
+            ?? throw new ValidationException(new Dictionary<string, string[]>
+            {
+                ["status"] = [$"Ukendt status: '{status}'"]
+            });
 
         _context.DeviceStatusLogs.Add(new DeviceStatusLog
         {

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { deviceApi } from '@/api/devices'
 import { notify } from '@/composables/useNotify'
+import { statusLabel } from '@/constants/deviceStatus'
 
 /**
  * Device store — håndterer enhedsdata og søgning.
@@ -62,10 +63,11 @@ export const useDeviceStore = defineStore('devices', () => {
   async function updateStatus(id, status) {
     try {
       await deviceApi.updateStatus(id, status)
+      // Status ligger i statusloggen — hent enheden igen så den nye post kommer med
       if (currentDevice.value?.id === id) {
-        currentDevice.value.status = status
+        currentDevice.value = await deviceApi.getById(id)
       }
-      notify.success(`Status opdateret til "${status}"`)
+      notify.success(`Status opdateret til "${statusLabel(status)}"`)
     } catch (err) {
       notify.error(err.response?.data?.error || 'Kunne ikke opdatere status')
     }

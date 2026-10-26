@@ -183,11 +183,13 @@ app.UseMiddleware<ErrorHandlerMiddleware>();
 // UseCors håndterer OPTIONS-anmodninger automatisk og kortslutter pipeline.
 app.UseCors("VueApp");
 
-// API-nøgle-auth — køres efter CORS så preflight slipper igennem
-app.UseMiddleware<ApiKeyMiddleware>();
-
-// Audit logging
-app.UseMiddleware<RequestLoggingMiddleware>();
+// API-nøgle-auth + audit logging — køres efter CORS så preflight slipper igennem.
+// AUTH_ENABLED=false i .env slår begge fra (kun til lokal udvikling uden login/API-nøgle).
+if (Env.GetBool("AUTH_ENABLED", true))
+{
+    app.UseMiddleware<ApiKeyMiddleware>();
+    app.UseMiddleware<RequestLoggingMiddleware>();
+}
 
 // OpenAPI-spec + Scalar API-docs — tilgængelig i dev OG prod (I vil bruge den til
 // projekterne, så API-docs skal kunne ses live, ikke kun lokalt).
@@ -220,6 +222,7 @@ if (!app.Environment.IsProduction())
 
 app.MapAuthEndpoints();
 app.MapDeviceEndpoints();
+app.MapEmployeeEndpoints();
 app.MapApiKeyEndpoints();
 app.MapSettingEndpoints();
 app.MapRoleEndpoints();

@@ -10,7 +10,7 @@ erDiagram
     itreg {
         INT id PK
         VARCHAR tbl_hostname "Hostname / d-nummer"
-        VARCHAR tbl_status "Aktiv, Inaktiv, Skrotkassen, Til_Refurb..."
+        VARCHAR tbl_status "Aktiv, Til_Refurb, Afhentet_af_Refurb, Userinaktiv, Brugt_lager, Reservedele, Tyveri"
         VARCHAR tbl_category "PC, Mac, Phone, Tablet, iPad..."
         VARCHAR tbl_os "Windows, macOS, iOS, Android..."
         VARCHAR tbl_modelname "Fx ThinkPad T14s, MacBook Pro"

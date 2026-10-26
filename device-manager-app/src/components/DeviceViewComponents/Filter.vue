@@ -1,21 +1,14 @@
 <script setup>
 import { BDropdown, BDropdownForm, BFormGroup, BFormCheckboxGroup, BFormInput } from 'bootstrap-vue-next';
+import { DEVICE_STATUSES } from '@/constants/deviceStatus';
 
 const selectedStatuses = defineModel('statusses', {default: () => []})
 const selectedTypes = defineModel('types', {default: () => []})
 const dateFrom = defineModel('dateFrom', {default: ''})
 const dateTo = defineModel('dateTo', {default: ''})
 
-//Fix hardcoded
-const statusOptions = [ 
-  {text: 'Aktiv', value: 'aktiv'},
-  {text: 'Til Refurb', value: 'refurb'},
-  {text: 'Afhentet af Refurb', value: 'afhentetrefurb'},
-  {text: 'Brugt Lager', value: 'brugtlager'},
-  {text: 'User Inaktiv', value: 'userinaktiv'},
-  {text: 'Reservedele', value: 'reservedele'},
-  {text: 'Tyveri', value: 'tyveri'}
-]
+// Værdierne matcher itreg.tbl_status
+const statusOptions = DEVICE_STATUSES.map(({ text, value }) => ({ text, value }))
 
 const typeOptions = [ 
   {text: 'Mac', value: 'mac'},

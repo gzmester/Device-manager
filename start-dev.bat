@@ -6,8 +6,8 @@ echo.
 
 echo [1/2] Starting Backend (Minimal API)...
 start "DeviceManager API" cmd /k "dotnet run --project src\DeviceManager.Api"
-echo       API: https://localhost:5001
-echo       Swagger: https://localhost:5001/swagger
+echo       API: http://localhost:5207
+echo       Swagger: http://localhost:5207/scalar/v1
 echo.
 
 echo [2/2] Starting Frontend (Vue + Vite)...

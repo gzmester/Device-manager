@@ -59,7 +59,7 @@ Udvikling af en mobilapplikation (Flutter / .NET MAUI) der giver IT-support hurt
 - **Barcode/QR-scanning** – Scan serienummer eller hostname direkte fra enheden
 - **Enhedssøgning** – Søg på hostname, serienummer, AUID eller brugernavn
 - **Enhedsoversigt** – Vis komplet enhedsprofil (itreg + Intune + Azure AD data)
-- **Status-opdatering** – Ændr enhedsstatus (Aktiv → Inaktiv → Skrotkassen)
+- **Status-opdatering** – Ændr enhedsstatus (Aktiv, Til_Refurb, Afhentet_af_Refurb, Userinaktiv, Brugt_lager, Reservedele, Tyveri)
 - **Kommentar-tilføjelse** – Tilføj kommentarer direkte fra mobil
 - **Offline-support** – Cache seneste søgninger lokalt
 

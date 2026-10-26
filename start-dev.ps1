@@ -5,8 +5,8 @@ Write-Host ""
 
 Write-Host "[1/2] Starting Backend (Minimal API)..." -ForegroundColor Yellow
 Start-Process -FilePath "dotnet" -ArgumentList "run --project src/DeviceManager.Api" -WorkingDirectory $PSScriptRoot
-Write-Host "      API: https://localhost:5001" -ForegroundColor Green
-Write-Host "      Swagger: https://localhost:5001/swagger" -ForegroundColor Green
+Write-Host "      API: http://localhost:5207" -ForegroundColor Green
+Write-Host "      Swagger: http://localhost:5207/scalar/v1" -ForegroundColor Green
 Write-Host ""
 
 Write-Host "[2/2] Starting Frontend (Vue + Vite)..." -ForegroundColor Yellow
