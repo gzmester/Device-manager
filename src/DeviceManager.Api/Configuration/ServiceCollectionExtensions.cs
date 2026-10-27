@@ -42,6 +42,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<Core.Interfaces.Services.ISettingService, Infrastructure.Services.SettingService>();
         services.AddScoped<Core.Interfaces.Services.IIntuneSyncService, Infrastructure.Services.IntuneSyncService>();
         services.AddScoped<Core.Interfaces.Services.IAzureSyncService, Infrastructure.Services.AzureSyncService>();
+        services.AddScoped<Core.Interfaces.Services.IReportService, Infrastructure.Services.ReportService>();
 
         return services;
     }
