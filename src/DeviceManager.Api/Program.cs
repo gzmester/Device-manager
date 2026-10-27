@@ -228,6 +228,7 @@ app.MapSettingEndpoints();
 app.MapRoleEndpoints();
 app.MapAllLookupEndpoints();
 app.MapSyncEndpoints();
+app.MapReportEndpoints();
 
 // Health check endpoint
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy", timestamp = DateTime.UtcNow }))

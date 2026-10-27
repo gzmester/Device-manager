@@ -14,4 +14,5 @@ public interface IDeviceRepository : IRepository<Device>
     Task<IEnumerable<Device>> GetByStatusAsync(string status);
     Task<IEnumerable<Device>> GetByDepartmentAsync(string department);
     Task AddStatusLogAsync(int deviceId, string status);
+    Task<IEnumerable<Device>> GetAllForReportsAsync();
 }

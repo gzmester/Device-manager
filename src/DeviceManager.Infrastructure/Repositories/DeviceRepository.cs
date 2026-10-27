@@ -76,6 +76,19 @@ public class DeviceRepository : Repository<Device>, IDeviceRepository
             .OrderBy(d => d.Id)
             .ToListAsync();
 
+    /// <summary>
+    /// Alle devices med kategori, brugere og statushistorik — kun til læsning (rapporter).
+    /// AsSplitQuery undgår at join'et eksploderer i antal rækker.
+    /// </summary>
+    public async Task<IEnumerable<Device>> GetAllForReportsAsync()
+        => await _dbSet
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Include(d => d.Category)
+            .Include(d => d.DeviceUsers)
+            .Include(d => d.DeviceStatusLogs).ThenInclude(l => l.Status)
+            .ToListAsync();
+
     public async Task AddStatusLogAsync(int deviceId, string status)
     {
         var statusEntity = await _context.Statuses
