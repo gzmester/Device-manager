@@ -22,9 +22,8 @@ onMounted(() => {
 })
 
 function handleSearch() {
-  if (searchQuery.value.trim()) {
     deviceStore.search(searchQuery.value.trim())
-  }
+  
 }
 
 </script>
@@ -58,6 +57,22 @@ function handleSearch() {
       </BAlert>
 
       <Tabel :devices="deviceStore.devices" :itDepartments="deviceStore.itDepartments" :departments="deviceStore.departments"/>
+
+      <div class="pagination-wrapper">
+        <BButton
+          variant="outline-secondary"
+          :disabled="deviceStore.page === 1 || deviceStore.loading"
+          @click="deviceStore.goToPage(deviceStore.page - 1)">
+          Forrige
+        </BButton>
+        <span>Side {{ deviceStore.page }}</span>
+        <BButton
+          variant="outline-secondary"
+          :disabled="!deviceStore.hasNextPage || deviceStore.loading"
+          @click="deviceStore.goToPage(deviceStore.page + 1)">
+          Næste
+        </BButton>
+      </div>
     </div>
   </div>
 </template>
@@ -108,6 +123,14 @@ function handleSearch() {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
     padding-top: 1px;
+  }
+
+  .pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin: 20px;
   }
 
 
