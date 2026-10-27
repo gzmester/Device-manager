@@ -11,6 +11,8 @@ export const useDeviceStore = defineStore('devices', () => {
   const devices = ref([])
   const itDepartments = ref([])
   const departments = ref([])
+  const categories = ref([])
+  const operatingSystems = ref([])
   const currentDevice = ref(null)
   const loading = ref(false)
   const error = ref(null)
@@ -100,6 +102,32 @@ export const useDeviceStore = defineStore('devices', () => {
     }
   }
 
+  async function fetchCategories() {
+    loading.value = true
+    error.value = null
+    try {
+      categories.value = await lookupApi.getCategories()
+    } 
+    catch (err) {
+      error.value = err.response?.data?.error || 'Kunne ikke hente kategorier'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function fetchOperatingSystems() {
+    loading.value = true
+    error.value = null
+    try {
+      operatingSystems.value = await lookupApi.getOperatingSystems()
+    } 
+    catch (err) {
+      error.value = err.response?.data?.error || 'Kunne ikke hente operativsystemer'
+    } finally {
+      loading.value = false
+    }
+  }
+
   async function updateStatus(id, status) {
     try {
       await deviceApi.updateStatus(id, status)
@@ -120,6 +148,8 @@ export const useDeviceStore = defineStore('devices', () => {
     devices,
     itDepartments,
     departments,
+    categories,
+    operatingSystems,
     currentDevice,
     loading,
     error,
@@ -135,6 +165,8 @@ export const useDeviceStore = defineStore('devices', () => {
     updateStatus,
     clearCurrent,
     fetchItDepartments,
-    fetchDepartments
+    fetchDepartments,
+    fetchCategories,
+    fetchOperatingSystems
   }
 })

@@ -5,7 +5,8 @@ import PageHeader from '../components/PageHeader.vue'
 import Filter from '../components/DeviceViewComponents/Filter.vue'
 import SearchBar from '../components/DeviceViewComponents/SearchBar.vue'
 import Tabel from '../components/DeviceViewComponents/Tabel.vue'
-import { BButton, BSpinner, BAlert } from 'bootstrap-vue-next'
+import { BButton, BSpinner, BAlert, BModal } from 'bootstrap-vue-next'
+import CreateDeviceForm from '../components/DeviceViewComponents/CreateDeviceForm.vue'
 
 const deviceStore = useDeviceStore()
 const searchQuery = ref('')
@@ -13,17 +14,24 @@ const selectedStatuses = ref([])
 const selectedTypes = ref([])
 const dateFrom = ref('')
 const dateTo = ref('')
+const showCreateModal = ref(false)
 
 onMounted(() => {
   //Hent alle enheder ved mount
   deviceStore.search('')
   deviceStore.fetchItDepartments()
   deviceStore.fetchDepartments()
+  deviceStore.fetchOperatingSystems()
+  deviceStore.fetchCategories()
 })
 
 function handleSearch() {
     deviceStore.search(searchQuery.value.trim())
   
+}
+
+function openDeviceModal() {
+  showCreateModal.value = true
 }
 
 </script>
@@ -38,7 +46,13 @@ function handleSearch() {
       <div class="search-area-wrapper">
         <SearchBar v-model="searchQuery" @search="handleSearch"/>
 
-        <BButton class="create-device">Ny Enhed</BButton>
+        <BButton class="create-device" @click="openDeviceModal">Ny Enhed</BButton>
+
+        <BModal  v-model="showCreateModal" title="Opret Enhed">
+          <CreateDeviceForm :itDepartments="deviceStore.itDepartments" :categories="deviceStore.categories" :operatingSystems="deviceStore.operatingSystems">
+            
+          </CreateDeviceForm>
+        </BModal>
 
         <Filter 
           v-model:statuses="selectedStatuses"
