@@ -128,6 +128,18 @@ export const useDeviceStore = defineStore('devices', () => {
     }
   }
 
+  async function createDevice(payload) {
+  try {
+    const created = await deviceApi.create(payload)
+    notify.success('Enhed oprettet')
+    return created
+  } catch (err) {
+    const message = err.response?.data?.error || 'Kunne ikke oprette enhed'
+    notify.error(message)
+    return null
+  }
+}
+
   async function updateStatus(id, status) {
     try {
       await deviceApi.updateStatus(id, status)
@@ -167,6 +179,7 @@ export const useDeviceStore = defineStore('devices', () => {
     fetchItDepartments,
     fetchDepartments,
     fetchCategories,
-    fetchOperatingSystems
+    fetchOperatingSystems,
+    createDevice
   }
 })

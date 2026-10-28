@@ -6,7 +6,7 @@ import Filter from '../components/DeviceViewComponents/Filter.vue'
 import SearchBar from '../components/DeviceViewComponents/SearchBar.vue'
 import Tabel from '../components/DeviceViewComponents/Tabel.vue'
 import { BButton, BSpinner, BAlert, BModal } from 'bootstrap-vue-next'
-import CreateDeviceForm from '../components/DeviceViewComponents/CreateDeviceModal.vue/index.js'
+import CreateDeviceModal from '../components/DeviceViewComponents/CreateDeviceModal.vue'
 
 const deviceStore = useDeviceStore()
 const searchQuery = ref('')
@@ -48,11 +48,10 @@ function openDeviceModal() {
 
         <BButton class="create-device" @click="openDeviceModal">Ny Enhed</BButton>
 
-        <BModal  v-model="showCreateModal" title="Opret Enhed">
-          <CreateDeviceForm :itDepartments="deviceStore.itDepartments" :categories="deviceStore.categories" :operatingSystems="deviceStore.operatingSystems">
+        <CreateDeviceModal v-model="showCreateModal" :itDepartments="deviceStore.itDepartments" :categories="deviceStore.categories" :operatingSystems="deviceStore.operatingSystems">
             
-          </CreateDeviceForm>
-        </BModal>
+        </CreateDeviceModal>
+        
 
         <Filter 
           v-model:statuses="selectedStatuses"
