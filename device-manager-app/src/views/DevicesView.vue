@@ -6,7 +6,7 @@ import Filter from '../components/DeviceViewComponents/Filter.vue'
 import SearchBar from '../components/DeviceViewComponents/SearchBar.vue'
 import Tabel from '../components/DeviceViewComponents/Tabel.vue'
 import { BButton, BSpinner, BAlert, BModal } from 'bootstrap-vue-next'
-import CreateDeviceForm from '../components/DeviceViewComponents/CreateDeviceForm.vue'
+import CreateDeviceForm from '../components/DeviceViewComponents/CreateDeviceModal.vue/index.js'
 
 const deviceStore = useDeviceStore()
 const searchQuery = ref('')
