@@ -2,13 +2,13 @@
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDeviceStore } from '@/stores/devices'
-import { currentAssignment, currentStatusLog, formatDate } from '@/utils/devices'
+import { currentStatusLog } from '@/utils/devices'
 import PageHeader from '../components/PageHeader.vue'
 import StatusBadge from '../components/StatusBadge.vue'
-import {
-  BButton, BSpinner, BAlert, BRow, BCol, BCard, BBadge,
-  BTableSimple, BTbody, BTr, BTd
-} from 'bootstrap-vue-next'
+import DeviceMasterData from '../components/DeviceDetailComponents/DeviceMasterData.vue'
+import DeviceOwnerCard from '../components/DeviceDetailComponents/DeviceOwnerCard.vue'
+import DeviceTimeline from '../components/DeviceDetailComponents/DeviceTimeline.vue'
+import { BButton, BSpinner, BAlert, BRow, BCol, BBadge } from 'bootstrap-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,13 +18,9 @@ const deviceId = computed(() => Number(route.params.id))
 const invalidId = computed(() => !Number.isInteger(deviceId.value) || deviceId.value <= 0)
 const notFound = computed(() => invalidId.value || deviceStore.detailNotFound)
 
-// Normaliseret model: status er seneste post i statusloggen, ejer er seneste tildeling
+// Normaliseret model: status er seneste post i statusloggen
 const device = computed(() => deviceStore.currentDevice)
 const currentStatus = computed(() => currentStatusLog(device.value)?.status?.name)
-const owner = computed(() => currentAssignment(device.value))
-const ownerDepartment = computed(() =>
-  deviceStore.departments.find(d => d.id === owner.value?.departmentId)?.name
-)
 
 const title = computed(() => device.value?.modelName || device.value?.hostname || 'Enhed')
 
@@ -72,55 +68,12 @@ watch(() => route.params.id, load, { immediate: true })
 
     <BRow v-else-if="device" class="detail-content">
       <BCol cols="12" md="8">
-        <BCard header="Stamdata" class="mb-3">
-          <BTableSimple bordered class="mb-0">
-            <BTbody>
-              <BTr>
-                <BTd class="fw-bold w-25">Hostname</BTd>
-                <BTd>{{ device.hostname || '-' }}</BTd>
-              </BTr>
-              <BTr>
-                <BTd class="fw-bold">Serienummer</BTd>
-                <BTd>{{ device.serialNumber || '-' }}</BTd>
-              </BTr>
-              <BTr>
-                <BTd class="fw-bold">Model</BTd>
-                <BTd>{{ device.modelName || '-' }}</BTd>
-              </BTr>
-              <BTr>
-                <BTd class="fw-bold">Kategori</BTd>
-                <BTd>{{ device.category?.name || '-' }}</BTd>
-              </BTr>
-              <BTr>
-                <BTd class="fw-bold">OS</BTd>
-                <BTd>{{ device.os?.name || '-' }}</BTd>
-              </BTr>
-              <BTr>
-                <BTd class="fw-bold">IT-afdeling</BTd>
-                <BTd>{{ device.itDepartment?.name || '-' }}</BTd>
-              </BTr>
-              <BTr>
-                <BTd class="fw-bold">Modtaget dato</BTd>
-                <BTd>{{ formatDate(device.bssDate) }}</BTd>
-              </BTr>
-              <BTr>
-                <BTd class="fw-bold">Kommentar</BTd>
-                <BTd>{{ device.comment || '-' }}</BTd>
-              </BTr>
-            </BTbody>
-          </BTableSimple>
-        </BCard>
+        <DeviceMasterData :device="device" />
       </BCol>
 
       <BCol cols="12" md="4">
-        <BCard header="Nuværende ejer" class="mb-3">
-          <template v-if="owner">
-            <p><strong>AUID:</strong> {{ owner.auid || '-' }}</p>
-            <p><strong>Afdeling:</strong> {{ ownerDepartment || '-' }}</p>
-            <p class="mb-0"><strong>Tildelt:</strong> {{ formatDate(owner.assignedDate) }}</p>
-          </template>
-          <p v-else class="text-muted mb-0">Ingen ejer tildelt</p>
-        </BCard>
+        <DeviceOwnerCard :device="device" :departments="deviceStore.departments" />
+        <DeviceTimeline :device="device" />
       </BCol>
     </BRow>
   </div>
