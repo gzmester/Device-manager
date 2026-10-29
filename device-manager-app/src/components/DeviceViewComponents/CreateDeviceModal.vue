@@ -117,6 +117,12 @@
         }
     })
 
+    watch(show, (visible) => {
+        if(!visible) {
+            resetForm()
+        }
+    })
+
     function fieldState(isValid, fieldName)
     {
         return isValid ? true : (touched.value[fieldName]|| saveTried.value) ? false : null
@@ -156,6 +162,33 @@
 
         show.value = false
         router.push(`/devices/${created.id}`)
+    }
+
+    function resetForm(){
+        form.value = {
+        hostname: '',
+        serialNumber: '',
+        modelName: '',
+        bssDate: '',
+        comment: '',
+        imei: '',
+        categoryId: null,
+        osId: null,
+        itDepartmentId: null
+    }
+
+    touched.value = {
+        hostname: false,
+        serialNumber: false,
+        modelName: false,
+        bssDate: false,
+        imei: false,
+        categoryId: false,
+        osId: false,
+        itDepartmentId: false
+    }
+
+    saveTried.value = false
     }
 
 </script>
