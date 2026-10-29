@@ -5,7 +5,8 @@ import PageHeader from '../components/PageHeader.vue'
 import Filter from '../components/DeviceViewComponents/Filter.vue'
 import SearchBar from '../components/DeviceViewComponents/SearchBar.vue'
 import Tabel from '../components/DeviceViewComponents/Tabel.vue'
-import { BButton, BSpinner, BAlert } from 'bootstrap-vue-next'
+import { BButton, BSpinner, BAlert, BModal } from 'bootstrap-vue-next'
+import CreateDeviceModal from '../components/DeviceViewComponents/CreateDeviceModal.vue'
 
 const deviceStore = useDeviceStore()
 const searchQuery = ref('')
@@ -13,16 +14,24 @@ const selectedStatuses = ref([])
 const selectedTypes = ref([])
 const dateFrom = ref('')
 const dateTo = ref('')
+const showCreateModal = ref(false)
 
 onMounted(() => {
-  // TODO: Hent alle enheder ved mount
-  // deviceStore.search('')
+  //Hent alle enheder ved mount
+  deviceStore.search('')
+  deviceStore.fetchItDepartments()
+  deviceStore.fetchDepartments()
+  deviceStore.fetchOperatingSystems()
+  deviceStore.fetchCategories()
 })
 
 function handleSearch() {
-  if (searchQuery.value.trim()) {
     deviceStore.search(searchQuery.value.trim())
-  }
+  
+}
+
+function openDeviceModal() {
+  showCreateModal.value = true
 }
 
 </script>
@@ -37,7 +46,12 @@ function handleSearch() {
       <div class="search-area-wrapper">
         <SearchBar v-model="searchQuery" @search="handleSearch"/>
 
-        <BButton class="create-device">Ny Enhed</BButton>
+        <BButton class="create-device" @click="openDeviceModal">Ny Enhed</BButton>
+
+        <CreateDeviceModal v-model="showCreateModal" :itDepartments="deviceStore.itDepartments" :categories="deviceStore.categories" :operatingSystems="deviceStore.operatingSystems">
+            
+        </CreateDeviceModal>
+        
 
         <Filter 
           v-model:statuses="selectedStatuses"
@@ -55,7 +69,23 @@ function handleSearch() {
         {{ deviceStore.error }}
       </BAlert>
 
-      <Tabel :devices="deviceStore.devices"/>
+      <Tabel :devices="deviceStore.devices" :itDepartments="deviceStore.itDepartments" :departments="deviceStore.departments"/>
+
+      <div class="pagination-wrapper">
+        <BButton
+          variant="outline-secondary"
+          :disabled="deviceStore.page === 1 || deviceStore.loading"
+          @click="deviceStore.goToPage(deviceStore.page - 1)">
+          Forrige
+        </BButton>
+        <span>Side {{ deviceStore.page }}</span>
+        <BButton
+          variant="outline-secondary"
+          :disabled="!deviceStore.hasNextPage || deviceStore.loading"
+          @click="deviceStore.goToPage(deviceStore.page + 1)">
+          Næste
+        </BButton>
+      </div>
     </div>
   </div>
 </template>
@@ -106,6 +136,14 @@ function handleSearch() {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
     padding-top: 1px;
+  }
+
+  .pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin: 20px;
   }
 
 

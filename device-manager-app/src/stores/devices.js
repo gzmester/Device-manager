@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { deviceApi } from '@/api/devices'
+import { lookupApi } from '@/api/lookups'
 import { notify } from '@/composables/useNotify'
 import { statusLabel } from '@/constants/deviceStatus'
 
@@ -9,6 +10,10 @@ import { statusLabel } from '@/constants/deviceStatus'
  */
 export const useDeviceStore = defineStore('devices', () => {
   const devices = ref([])
+  const itDepartments = ref([])
+  const departments = ref([])
+  const categories = ref([])
+  const operatingSystems = ref([])
   const currentDevice = ref(null)
   const loading = ref(false)
   const error = ref(null)
@@ -17,13 +22,17 @@ export const useDeviceStore = defineStore('devices', () => {
   const pageSize = ref(25)
   const totalCount = ref(0)
 
-  async function search(query) {
+  // Fuld side betyder, at der muligvis er flere — API'en giver ikke et samlet antal
+  const hasNextPage = computed(() => devices.value.length === pageSize.value)
+
+  async function load(query, targetPage) {
     loading.value = true
     error.value = null
-    searchQuery.value = query
     try {
-      const result = await deviceApi.search(query, page.value, pageSize.value)
+      const result = await deviceApi.search(query, targetPage, pageSize.value)
       devices.value = result
+      searchQuery.value = query
+      page.value = targetPage
       notify.success(`Fandt ${result.length} enheder`)
     } catch (err) {
       error.value = err.response?.data?.error || 'Kunne ikke søge i enheder'
@@ -31,6 +40,14 @@ export const useDeviceStore = defineStore('devices', () => {
     } finally {
       loading.value = false
     }
+  }
+
+  function search(query) {
+    return load(query, 1)
+  }
+
+  function goToPage(targetPage) {
+    return load(searchQuery.value, targetPage)
   }
 
   async function fetchBySerial(serialNumber) {
@@ -60,6 +77,70 @@ export const useDeviceStore = defineStore('devices', () => {
     }
   }
 
+  async function fetchItDepartments() {
+    loading.value = true
+    error.value = null
+    try {
+      itDepartments.value = await lookupApi.getItDepartments()
+    } 
+    catch (err) {
+      error.value = err.response?.data?.error || 'Kunne ikke hente afdelinger'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function fetchDepartments() {
+    loading.value = true
+    error.value = null
+    try {
+      departments.value = await lookupApi.getDepartments()
+    } 
+    catch (err) {
+      error.value = err.response?.data?.error || 'Kunne ikke hente afdelinger'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function fetchCategories() {
+    loading.value = true
+    error.value = null
+    try {
+      categories.value = await lookupApi.getCategories()
+    } 
+    catch (err) {
+      error.value = err.response?.data?.error || 'Kunne ikke hente kategorier'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function fetchOperatingSystems() {
+    loading.value = true
+    error.value = null
+    try {
+      operatingSystems.value = await lookupApi.getOperatingSystems()
+    } 
+    catch (err) {
+      error.value = err.response?.data?.error || 'Kunne ikke hente operativsystemer'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function createDevice(payload) {
+  try {
+    const created = await deviceApi.create(payload)
+    notify.success('Enhed oprettet')
+    return created
+  } catch (err) {
+    const message = err.response?.data?.error || 'Kunne ikke oprette enhed'
+    notify.error(message)
+    return null
+  }
+}
+
   async function updateStatus(id, status) {
     try {
       await deviceApi.updateStatus(id, status)
@@ -79,6 +160,10 @@ export const useDeviceStore = defineStore('devices', () => {
 
   return {
     devices,
+    itDepartments,
+    departments,
+    categories,
+    operatingSystems,
     currentDevice,
     loading,
     error,
@@ -86,10 +171,17 @@ export const useDeviceStore = defineStore('devices', () => {
     page,
     pageSize,
     totalCount,
+    hasNextPage,
     search,
+    goToPage,
     fetchBySerial,
     fetchById,
     updateStatus,
-    clearCurrent
+    clearCurrent,
+    fetchItDepartments,
+    fetchDepartments,
+    fetchCategories,
+    fetchOperatingSystems,
+    createDevice
   }
 })
