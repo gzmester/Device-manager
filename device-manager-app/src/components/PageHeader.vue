@@ -14,7 +14,10 @@ defineProps({
 <template>
   <header class="page-header d-flex justify-content-between align-items-start">
     <div>
-      <h4 class="page-header-title">{{ title }}</h4>
+      <div class="d-flex align-items-center gap-2">
+        <h4 class="page-header-title">{{ title }}</h4>
+        <slot />
+      </div>
       <p v-if="subtitle" class="page-header-subtitle text-secondary">{{ subtitle }}</p>
     </div>
     <div class="d-flex gap-3">

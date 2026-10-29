@@ -1,16 +1,11 @@
 <script setup>
 import { BTable } from 'bootstrap-vue-next';
+import { currentAssignment, formatDate } from '@/utils/devices'
 const props = defineProps({
     devices: {type: Array, default: () => []},
     itDepartments: {type: Array, default: () => []},
     departments: {type: Array, default: () => []}
 })
-
-function currentAssignment(device)
-{
-    const sorted = [...device.deviceUsers].sort((a,b) => new Date(b.assignedDate) - new Date(a.assignedDate))
-    return sorted[0]
-}
 
 function currentUser(device)
 {
@@ -53,7 +48,7 @@ function departmentName(id)
             <span>{{ data.item.category?.name || 'Ukendt' }}</span>
         </template>
         <template #cell(createdDate)="data">
-            <span>{{  new Date(data.item.createdDate).toLocaleDateString('da-DK', { day: 'numeric', month: 'short', year: 'numeric'}) }}</span>
+            <span>{{ formatDate(data.item.createdDate) }}</span>
         </template>
         <template #cell(modelName)="data">
             <span> {{ data.item.modelName || '-' }}</span>

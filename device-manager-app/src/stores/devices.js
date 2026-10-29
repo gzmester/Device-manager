@@ -15,6 +15,10 @@ export const useDeviceStore = defineStore('devices', () => {
   const categories = ref([])
   const operatingSystems = ref([])
   const currentDevice = ref(null)
+  // Egen tilstand til detaljesiden, så lookups (fx fetchDepartments) ikke slukker spinneren
+  const detailLoading = ref(false)
+  const detailError = ref(null)
+  const detailNotFound = ref(false)
   const loading = ref(false)
   const error = ref(null)
   const searchQuery = ref('')
@@ -65,15 +69,22 @@ export const useDeviceStore = defineStore('devices', () => {
   }
 
   async function fetchById(id) {
-    loading.value = true
-    error.value = null
+    detailLoading.value = true
+    detailError.value = null
+    detailNotFound.value = false
+    currentDevice.value = null
     try {
       currentDevice.value = await deviceApi.getById(id)
     } catch (err) {
-      error.value = err.response?.data?.error || 'Kunne ikke hente enhed'
-      notify.error(error.value)
+      // Backend svarer 404 uden body, når id'et ikke findes
+      if (err.response?.status === 404) {
+        detailNotFound.value = true
+      } else {
+        detailError.value = err.response?.data?.error || 'Kunne ikke hente enhed'
+        notify.error(detailError.value)
+      }
     } finally {
-      loading.value = false
+      detailLoading.value = false
     }
   }
 
@@ -165,6 +176,9 @@ export const useDeviceStore = defineStore('devices', () => {
     categories,
     operatingSystems,
     currentDevice,
+    detailLoading,
+    detailError,
+    detailNotFound,
     loading,
     error,
     searchQuery,
