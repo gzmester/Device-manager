@@ -40,3 +40,6 @@ Thumbs.db
 *.sqlite3
 # EF-scaffold backup (lokal, genereret af dotnet ef scaffold)
 docs/diagrams/scaffold-backup/
+
+#Claude.md
+CLAUDE.local.md

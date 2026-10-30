@@ -1,5 +1,7 @@
 <script setup>
+import { computed, onMounted, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { useDeviceStore } from '@/stores/devices'
 import DataConsistencyBanner from '../components/DashboardComponents/DataConsistencyBanner.vue';
 import DeviceTypeChart from '../components/DashboardComponents/DeviceTypeChart.vue';
 import FilterBar from '../components/DashboardComponents/FilterBar.vue';
@@ -8,19 +10,35 @@ import KpiCard from '../components/DashboardComponents/KpiCard.vue';
 import StatusDonutChart from '../components/DashboardComponents/StatusDonutChart.vue';
 import VerticalBarChart from '../components/DashboardComponents/VerticalBarChart.vue';
 import DashboardCard from '../components/DashboardComponents/DashboardCard.vue';
+import DataFlagsModal from '../components/DashboardComponents/DataFlagsModal.vue';
 import PageHeader from '../components/PageHeader.vue';
 import { BRow, BCol } from 'bootstrap-vue-next'
 
 const authStore = useAuthStore()
+const deviceStore = useDeviceStore()
+
+const showFlags = ref(false)
+
+// Hver enhed tæller i sin værste farve, så røde og gule tilsammen giver totalen
+const flagKpi = computed(() => {
+  // "…" og "–" i stedet for 0, som ville ligne, at alt er fint
+  if (deviceStore.flagsLoading) return { value: '…', subtext: 'Henter advarsler' }
+  if (deviceStore.flagsError) return { value: '–', subtext: 'Kunne ikke hente advarsler' }
+
+  const flagged = deviceStore.flaggedDevices
+  const red = flagged.filter(item => item.severity === 'danger').length
+  return { value: flagged.length, subtext: `${red} røde · ${flagged.length - red} gule` }
+})
 
 //Fix hardcoded data
-const kpis = [
+const kpis = computed(() => [
   { label: 'Enheder i alt', value: 5000, icon: 'bi-laptop', subtext: '+8 siden sidste måned', iconBg: '#eef2fb', iconColor: '#7184b7' },
   { label: 'Aktive enheder', value: 4000, icon: 'bi-check-circle', subtext: '1000 enheder ikke i drift', iconBg: '#e9f9ef', iconColor: '#22c55e' },
-  { label: 'Datainkonsistens', value: 12, icon: 'bi-exclamation-triangle', subtext: 'Manglende serienr. eller ejer', iconBg: '#fef3e2', iconColor: '#dd8218' },
+  { label: 'Datainkonsistens', ...flagKpi.value, icon: 'bi-exclamation-triangle', iconBg: '#fef3e2', iconColor: '#dd8218', clickable: true },
   { label: 'Refurb', value: 14, icon: 'bi-arrow-repeat', subtext: '6 klar til genudlevering', iconBg: '#f4eefe', iconColor: '#8b51ef' },
-]
+])
 
+onMounted(deviceStore.fetchFlagDevices)
 
 </script>
 
@@ -39,9 +57,17 @@ const kpis = [
       <!-- Kpi Kort -->
       <BRow class="g-3 mb-4">
         <BCol v-for="kpi in kpis" :key="kpi.label" :md="3">
-          <KpiCard v-bind="kpi" />
-        </BCol>  
+          <KpiCard v-bind="kpi" @click="showFlags = !!kpi.clickable" />
+        </BCol>
       </BRow>
+
+      <DataFlagsModal
+        v-model="showFlags"
+        :items="deviceStore.flaggedDevices"
+        :loading="deviceStore.flagsLoading"
+        :error="deviceStore.flagsError"
+        @retry="deviceStore.fetchFlagDevices"
+      />
     
   
       <!-- Grafer: 2 pr. række -->

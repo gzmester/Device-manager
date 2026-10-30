@@ -4,6 +4,10 @@ import { deviceApi } from '@/api/devices'
 import { lookupApi } from '@/api/lookups'
 import { notify } from '@/composables/useNotify'
 import { statusLabel } from '@/constants/deviceStatus'
+import { flagsForDevice } from '@/utils/deviceFlags'
+
+// Hele bestanden på én side — API'en har ikke et endpoint til alle enheder
+const ALL_DEVICES_PAGE_SIZE = 10000
 
 /**
  * Device store — håndterer enhedsdata og søgning.
@@ -15,6 +19,14 @@ export const useDeviceStore = defineStore('devices', () => {
   const categories = ref([])
   const operatingSystems = ref([])
   const currentDevice = ref(null)
+  // Egen tilstand til detaljesiden, så lookups (fx fetchDepartments) ikke slukker spinneren
+  const detailLoading = ref(false)
+  const detailError = ref(null)
+  const detailNotFound = ref(false)
+  // Hele bestanden til advarslerne — adskilt fra tabellens side og dens loading/error
+  const flagDevices = ref([])
+  const flagsLoading = ref(false)
+  const flagsError = ref(null)
   const loading = ref(false)
   const error = ref(null)
   const searchQuery = ref('')
@@ -24,6 +36,22 @@ export const useDeviceStore = defineStore('devices', () => {
 
   // Fuld side betyder, at der muligvis er flere — API'en giver ikke et samlet antal
   const hasNextPage = computed(() => devices.value.length === pageSize.value)
+
+  // Enheder med mindst én advarsel — røde først, derefter flest advarsler
+  const flaggedDevices = computed(() =>
+    flagDevices.value
+      .map(device => {
+        // Søgelisten sender ikke statuslogs med, så reglerne om status springes over
+        const flags = flagsForDevice(device, { statusKnown: false })
+        return { device, flags, severity: flags[0]?.severity }
+      })
+      .filter(item => item.flags.length > 0)
+      .sort((a, b) =>
+        (a.severity === 'danger' ? 0 : 1) - (b.severity === 'danger' ? 0 : 1)
+        || b.flags.length - a.flags.length
+        || a.device.id - b.device.id
+      )
+  )
 
   async function load(query, targetPage) {
     loading.value = true
@@ -65,15 +93,41 @@ export const useDeviceStore = defineStore('devices', () => {
   }
 
   async function fetchById(id) {
-    loading.value = true
-    error.value = null
+    detailLoading.value = true
+    detailError.value = null
+    detailNotFound.value = false
+    currentDevice.value = null
     try {
       currentDevice.value = await deviceApi.getById(id)
     } catch (err) {
-      error.value = err.response?.data?.error || 'Kunne ikke hente enhed'
-      notify.error(error.value)
+      // Backend svarer 404 uden body, når id'et ikke findes
+      if (err.response?.status === 404) {
+        detailNotFound.value = true
+      } else {
+        detailError.value = err.response?.data?.error || 'Kunne ikke hente enhed'
+        notify.error(detailError.value)
+      }
     } finally {
-      loading.value = false
+      detailLoading.value = false
+    }
+  }
+
+  async function fetchFlagDevices() {
+    if (flagsLoading.value) return
+    flagsLoading.value = true
+    flagsError.value = null
+    try {
+      const [result, systems] = await Promise.all([
+        deviceApi.search('', 1, ALL_DEVICES_PAGE_SIZE),
+        lookupApi.getOperatingSystems()
+      ])
+      // Søgelisten sender kun osId — OS slås op lokalt i stedet for pr. enhed
+      const osById = new Map(systems.map(os => [os.id, os]))
+      flagDevices.value = result.map(device => ({ ...device, os: osById.get(device.osId) }))
+    } catch (err) {
+      flagsError.value = err.response?.data?.error || 'Kunne ikke hente advarsler'
+    } finally {
+      flagsLoading.value = false
     }
   }
 
@@ -154,6 +208,34 @@ export const useDeviceStore = defineStore('devices', () => {
     }
   }
 
+  // Enheden gives med som argument, da currentDevice nulstilles ved skift til en anden enhed
+  async function updateDeviceComment(device, comment) {
+    try {
+      // PUT overskriver alle felter, så de andre skal sendes med uændret
+      await deviceApi.update(device.id, {
+        hostname: device.hostname,
+        serialNumber: device.serialNumber,
+        imei: device.imei,
+        modelName: device.modelName,
+        deviceActive: device.deviceActive,
+        categoryId: device.categoryId,
+        osId: device.osId,
+        itDepartmentId: device.itDepartmentId,
+        comment,
+        registration: device.registration,
+        bssDate: device.bssDate,
+        warranty: device.warranty,
+        deviceLogon: device.deviceLogon
+      })
+      if (currentDevice.value?.id === device.id) {
+        currentDevice.value.comment = comment
+      }
+      return true
+    } catch {
+      return false
+    }
+  }
+
   function clearCurrent() {
     currentDevice.value = null
   }
@@ -165,6 +247,13 @@ export const useDeviceStore = defineStore('devices', () => {
     categories,
     operatingSystems,
     currentDevice,
+    detailLoading,
+    detailError,
+    detailNotFound,
+    flagDevices,
+    flagsLoading,
+    flagsError,
+    flaggedDevices,
     loading,
     error,
     searchQuery,
@@ -176,7 +265,9 @@ export const useDeviceStore = defineStore('devices', () => {
     goToPage,
     fetchBySerial,
     fetchById,
+    fetchFlagDevices,
     updateStatus,
+    updateDeviceComment,
     clearCurrent,
     fetchItDepartments,
     fetchDepartments,
