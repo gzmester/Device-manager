@@ -3,6 +3,7 @@
     import { computed, ref, watch } from 'vue'
     import { useDeviceStore } from '@/stores/devices'
     import { useRouter } from 'vue-router'
+    import { PHONE_CATEGORIES } from '@/utils/devices'
 
     const props = defineProps({
         itDepartments: {type: Array, default: () => []},
@@ -81,8 +82,7 @@
         return os > 0
     })
 
-    // Kategorinavne der kræver/tillader IMEI. Skrives med små bogstaver, da navnet sammenlignes i lowercase
-    const phoneCategories = ['android phone', 'iphone', 'phone']
+    // Kategorinavne der tillader IMEI. Skrives med små bogstaver, da navnet sammenlignes i lowercase
     const tabletCategories = ['ipad', 'android tablet', 'android']
 
     // Formen gemmer kun kategoriens id, så navnet slås op i listen af kategorier
@@ -91,7 +91,7 @@
         return category ? category.name.trim().toLowerCase() : ''
     })
 
-    const isPhone = computed(() => phoneCategories.includes(categoryName.value))
+    const isPhone = computed(() => PHONE_CATEGORIES.includes(categoryName.value))
     const isTablet = computed(() => tabletCategories.includes(categoryName.value))
     const showImei = computed(() => isPhone.value || isTablet.value)
     const show = defineModel()

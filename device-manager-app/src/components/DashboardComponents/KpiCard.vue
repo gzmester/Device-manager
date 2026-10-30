@@ -5,12 +5,19 @@
         icon: String,
         subtext: String,
         iconBg: String,
-        iconColor: String
+        iconColor: String,
+        clickable: Boolean
     })
 </script>
 
 <template>
-    <div class="kpi-card">
+    <div
+        class="kpi-card"
+        :class="{ clickable }"
+        :role="clickable ? 'button' : undefined"
+        :tabindex="clickable ? 0 : undefined"
+        @keydown.enter="clickable && $event.currentTarget.click()"
+    >
         <div class="kpi-header">
             <span class="kpi-label">{{ label }}</span>
             <span class="kpi-icon" :style="{ backgroundColor: iconBg, color: iconColor }"><i :class="icon"></i></span>
@@ -27,6 +34,14 @@
         padding: 20px;
         box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         height: 100%;
+    }
+
+    .kpi-card.clickable {
+        cursor: pointer;
+    }
+
+    .kpi-card.clickable:hover {
+        box-shadow: 0 2px 6px rgba(0,0,0,0.16);
     }
 
     .kpi-header {
