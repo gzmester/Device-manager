@@ -1,3 +1,4 @@
+using DeviceManager.Api.Configuration;
 using DeviceManager.Core.Entities;
 using DeviceManager.Core.Interfaces.Services;
 
@@ -40,6 +41,7 @@ public static class SettingEndpoints
             return Results.NoContent();
         })
         .WithName("UpdateSetting")
+        .RequireAuthorization(AuthPolicies.Admin)
         .WithSummary("Opdater indstilling");
 
         // POST /api/v1/settings — upsert (opret eller opdatér)
@@ -50,6 +52,7 @@ public static class SettingEndpoints
             return Results.Ok(setting);
         })
         .WithName("UpsertSetting")
+        .RequireAuthorization(AuthPolicies.Admin)
         .WithSummary("Opret eller opdatér indstilling (upsert)");
 
         // DELETE /api/v1/settings/{key}
@@ -59,6 +62,7 @@ public static class SettingEndpoints
             return Results.NoContent();
         })
         .WithName("DeleteSetting")
+        .RequireAuthorization(AuthPolicies.Admin)
         .WithSummary("Slet indstilling");
     }
 }

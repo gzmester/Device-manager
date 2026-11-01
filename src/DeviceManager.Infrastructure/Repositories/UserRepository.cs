@@ -12,6 +12,18 @@ public class UserRepository : Repository<User>, IUserRepository
 {
     public UserRepository(AppDbContext context) : base(context) { }
 
+    // Rollen hentes altid med — /auth/me og brugeradministrationen viser den
+    public override async Task<User?> GetByIdAsync(int id)
+        => await _dbSet
+            .Include(u => u.Role)
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+    public override async Task<IEnumerable<User>> GetAllAsync()
+        => await _dbSet
+            .Include(u => u.Role)
+            .OrderBy(u => u.Username)
+            .ToListAsync();
+
     public async Task<User?> GetByUsernameAsync(string username)
         => await _dbSet.FirstOrDefaultAsync(u => u.Username == username);
 

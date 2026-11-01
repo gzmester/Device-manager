@@ -45,6 +45,8 @@ public class ErrorHandlerMiddleware
         {
             status = (int)statusCode,
             error = message,
+            // Feltfejl (fx { "email": ["Ugyldig email."] }) så frontend kan vise dem ved feltet
+            errors = (exception as DeviceManager.Core.Exceptions.ValidationException)?.Errors,
             timestamp = DateTime.UtcNow
         };
 

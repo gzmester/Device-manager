@@ -104,10 +104,8 @@ public class AuthService : IAuthService
             errors["username"] = ["Brugernavn skal være mindst 3 tegn."];
         if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
             errors["email"] = ["Ugyldig email."];
-        if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
-            errors["password"] = ["Password skal være mindst 8 tegn."];
-        else if (!password.Any(char.IsDigit) || !password.Any(char.IsUpper))
-            errors["password"] = ["Password skal indeholde Mindst ét tal og ét stort bogstav."];
+        if (PasswordError(password) is { } passwordError)
+            errors["password"] = [passwordError];
 
         if (await _roleRepository.GetByIdAsync(roleId) is null)
             throw new NotFoundException(nameof(Role), roleId);
@@ -165,9 +163,9 @@ public class AuthService : IAuthService
 
     public async Task ChangePasswordAsync(int userId, string newPassword)
     {
-        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
+        if (PasswordError(newPassword) is { } passwordError)
             throw new ValidationException(new Dictionary<string, string[]>
-                { ["password"] = ["Password skal være mindst 8 tegn."] });
+                { ["password"] = [passwordError] });
 
         var user = await _userRepository.GetByIdAsync(userId)
             ?? throw new NotFoundException(nameof(User), userId);
@@ -175,6 +173,68 @@ public class AuthService : IAuthService
         user.PasswordHash = HashPassword(newPassword);
         await _userRepository.UpdateAsync(user);
         await _refreshTokenRepository.RevokeAllForUserAsync(userId);
+    }
+
+    // ═════════════════ MIN PROFIL ═════════════════
+    public async Task<User> UpdateProfileAsync(int userId, string? fullName, string email)
+    {
+        var user = await _userRepository.GetByIdAsync(userId)
+            ?? throw new NotFoundException(nameof(User), userId);
+
+        email = email?.Trim() ?? string.Empty;
+        var errors = new Dictionary<string, string[]>();
+
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+            errors["email"] = ["Ugyldig email."];
+        else if (!string.Equals(email, user.Email, StringComparison.OrdinalIgnoreCase)
+                 && await _userRepository.EmailExistsAsync(email))
+            errors["email"] = ["Emailen er allerede i brug."];
+
+        if (fullName?.Trim().Length > 200)
+            errors["fullName"] = ["Navnet må højst være 200 tegn."];
+
+        if (errors.Count > 0)
+            throw new ValidationException(errors);
+
+        user.FullName = string.IsNullOrWhiteSpace(fullName) ? null : fullName.Trim();
+        user.Email = email;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _userRepository.UpdateAsync(user);
+        return user;
+    }
+
+    public async Task ChangeOwnPasswordAsync(int userId, string currentPassword, string newPassword)
+    {
+        var user = await _userRepository.GetByIdAsync(userId)
+            ?? throw new NotFoundException(nameof(User), userId);
+
+        // 400 (ikke 401), så frontend ikke tror sessionen er udløbet
+        if (string.IsNullOrEmpty(currentPassword) || !VerifyPassword(currentPassword, user.PasswordHash))
+            throw new ValidationException(new Dictionary<string, string[]>
+                { ["currentPassword"] = ["Den nuværende adgangskode er forkert."] });
+
+        if (currentPassword == newPassword)
+            throw new ValidationException(new Dictionary<string, string[]>
+                { ["newPassword"] = ["Den nye adgangskode skal være forskellig fra den nuværende."] });
+
+        if (PasswordError(newPassword) is { } passwordError)
+            throw new ValidationException(new Dictionary<string, string[]>
+                { ["newPassword"] = [passwordError] });
+
+        user.PasswordHash = HashPassword(newPassword);
+        user.UpdatedAt = DateTime.UtcNow;
+        await _userRepository.UpdateAsync(user);
+        await _refreshTokenRepository.RevokeAllForUserAsync(userId);  // Log ud overalt
+    }
+
+    /// <summary>Fælles adgangskoderegler — null hvis den er gyldig.</summary>
+    private static string? PasswordError(string? password)
+    {
+        if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
+            return "Password skal være mindst 8 tegn.";
+        if (!password.Any(char.IsDigit) || !password.Any(char.IsUpper))
+            return "Password skal indeholde mindst ét tal og ét stort bogstav.";
+        return null;
     }
 
     // ═════════════════ TOKEN-GENERERING ═════════════════
