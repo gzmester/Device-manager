@@ -42,7 +42,8 @@ const routes = [
     path: '/settings',
     name: 'settings',
     component: () => import('@/views/SettingsView.vue'),
-    meta: { requiresAuth: true, requiresAdmin: true }
+    // "Min profil" er for alle indloggede — admin-fanerne skjules i selve siden
+    meta: { requiresAuth: true }
   },
   {
     path: '/loanshark',
@@ -83,7 +84,7 @@ router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    next({ name: 'login' })
+    next({ name: 'login', query: { redirect: to.fullPath } })
   } else if (to.meta.requiresAdmin && !authStore.isAdmin) {
     next({ name: 'dashboard' })
   } else if (to.name === 'login' && authStore.isAuthenticated) {

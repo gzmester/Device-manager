@@ -1,42 +1,82 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { authApi } from '@/api/auth'
 import { notify } from '@/composables/useNotify'
 
 /**
- * Auth store — håndterer API-nøgle authentication.
- * API-nøglen gemmes i localStorage mellem sessioner.
+ * Auth store — login med brugernavn/password (JWT).
+ * Access-token og brugeroplysninger gemmes i localStorage mellem sessioner;
+ * refresh-token ligger i en HttpOnly-cookie, som kun API'et kan læse.
  */
 export const useAuthStore = defineStore('auth', () => {
-  const apiKey = ref(localStorage.getItem('api_key') || '')
-  const roleId = ref(parseInt(localStorage.getItem('role_id') || '0'))
+  const accessToken = ref(localStorage.getItem('access_token') || '')
+  const user = ref(readStoredUser())
 
-  const isAuthenticated = computed(() => apiKey.value.length > 0)
-  const isAdmin = computed(() => roleId.value === 1)
-  const isManager = computed(() => roleId.value <= 2)
+  const isAuthenticated = computed(() => accessToken.value.length > 0)
+  const role = computed(() => user.value?.role || '')
+  const isAdmin = computed(() => role.value === 'admin')
+  const isManager = computed(() => role.value === 'admin' || role.value === 'manager')
 
-  function setApiKey(key, role) {
-    apiKey.value = key
-    roleId.value = role
-    localStorage.setItem('api_key', key)
-    localStorage.setItem('role_id', String(role))
-    notify.success('Logget ind')
+  function setSession(session) {
+    accessToken.value = session.accessToken
+    localStorage.setItem('access_token', session.accessToken)
+    setUser(session.user)
   }
 
-  function clearApiKey() {
-    apiKey.value = ''
-    roleId.value = 0
-    localStorage.removeItem('api_key')
-    localStorage.removeItem('role_id')
-    notify.info('Logget ud')
+  /** Opdatér gemte brugeroplysninger (fx efter "ret min profil") */
+  function setUser(newUser) {
+    user.value = newUser
+    localStorage.setItem('auth_user', JSON.stringify(newUser))
+  }
+
+  function clearSession() {
+    accessToken.value = ''
+    user.value = null
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('auth_user')
+  }
+
+  async function login(username, password) {
+    setSession(await authApi.login(username, password))
+    notify.success(`Logget ind som ${user.value.fullName || user.value.username}`)
+  }
+
+  /** Forny access-token — kaldes automatisk af API-klienten ved 401 */
+  async function refresh() {
+    const session = await authApi.refresh()
+    setSession(session)
+    return session.accessToken
+  }
+
+  async function logout({ silent = false } = {}) {
+    try {
+      await authApi.logout()
+    } catch {
+      // Sessionen ryddes lokalt uanset hvad
+    }
+    clearSession()
+    if (!silent) notify.info('Logget ud')
   }
 
   return {
-    apiKey,
-    roleId,
+    accessToken,
+    user,
+    role,
     isAuthenticated,
     isAdmin,
     isManager,
-    setApiKey,
-    clearApiKey
+    login,
+    refresh,
+    logout,
+    setUser,
+    clearSession
   }
 })
+
+function readStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem('auth_user')) || null
+  } catch {
+    return null
+  }
+}

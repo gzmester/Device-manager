@@ -1,0 +1,44 @@
+/* Fælles stil for Settings-fanerne (samme kort-look som resten af appen) */
+.settings-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.settings-card-title {
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.settings-card-hint {
+  color: #888;
+  font-size: 0.85rem;
+  margin: -10px 0 16px;
+}
+
+.settings-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.settings-card .form-label {
+  font-size: 0.85rem;
+  color: #43546e;
+  font-weight: 500;
+}
+
+.btn-navy {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: rgb(0, 37, 70);
+  --bs-btn-border-color: rgb(0, 37, 70);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: rgb(0, 25, 50);
+  --bs-btn-hover-border-color: rgb(0, 25, 50);
+  --bs-btn-active-bg: rgb(0, 25, 50);
+  --bs-btn-disabled-bg: rgb(0, 37, 70);
+  --bs-btn-disabled-border-color: rgb(0, 37, 70);
+  --bs-btn-disabled-color: #fff;
+}

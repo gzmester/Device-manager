@@ -11,6 +11,7 @@ public class User
 {
     public int Id { get; set; }
     public string Username { get; set; } = string.Empty;
+    [JsonIgnore]  // Må aldrig sendes ud af API'et
     public string PasswordHash { get; set; } = string.Empty;  // PBKDF2$100000$salt$hash
     public string Email { get; set; } = string.Empty;
     public string? FullName { get; set; }

@@ -1,14 +1,15 @@
 <script setup>
 import { useAuthStore } from '@/stores/auth'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import SideBar from './components/SideBar.vue'
 import { BContainer } from 'bootstrap-vue-next'
 
 const authStore = useAuthStore()
+const route = useRoute()
 const router = useRouter()
 
-function logout() {
-  authStore.clearApiKey()
+async function logout() {
+  await authStore.logout()
   router.push('/login')
 }
 </script>
@@ -16,7 +17,7 @@ function logout() {
 <template>
   <div id="app" class="d-flex">
     <!--Sidebar-->
-    <SideBar />
+    <SideBar v-if="route.name !== 'login'" />
 
     <!-- <BNavbar variant="dark" type="dark" class="bg-primary">
       <BNavbarBrand href="/">Device Manager</BNavbarBrand>

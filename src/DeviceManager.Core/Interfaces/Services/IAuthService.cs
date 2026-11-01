@@ -44,4 +44,8 @@ public interface IAuthService
 
     /// <summary>Admin eller selv: skift password.</summary>
     Task ChangePasswordAsync(int userId, string newPassword);
+
+    // Min profil — den indloggede bruger retter sig selv
+    Task<User> UpdateProfileAsync(int userId, string? fullName, string email);
+    Task ChangeOwnPasswordAsync(int userId, string currentPassword, string newPassword);
 }

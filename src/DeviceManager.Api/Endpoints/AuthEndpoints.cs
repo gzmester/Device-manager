@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using DeviceManager.Api.Configuration;
 using DeviceManager.Core.Entities;
 using DeviceManager.Core.Exceptions;
 using DeviceManager.Core.Interfaces.Repositories;
@@ -102,31 +103,45 @@ public static class AuthEndpoints
         // GET /api/v1/auth/me — hvem er jeg? (frontends "hent min profil")
         me.MapGet("/me", async (ClaimsPrincipal principal, IAuthService authService) =>
         {
-            var idClaim = principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)
-                         ?? principal.FindFirst("sub");
-            if (idClaim is null || !int.TryParse(idClaim.Value, out var userId))
+            if (GetUserId(principal) is not { } userId)
                 return Results.Unauthorized();
 
             var user = await authService.GetUserByIdAsync(userId);
-            return user is null
-                ? Results.NotFound()
-                : Results.Ok(new
-                {
-                    user.Id,
-                    user.Username,
-                    user.Email,
-                    user.FullName,
-                    role = user.Role?.Name,
-                    permissions = user.Role?.Permissions
-                });
+            return user is null ? Results.NotFound() : Results.Ok(ToProfile(user));
         })
         .WithName("Me")
         .WithSummary("Hent aktuell brugers profil (kræver JWT Bearer)");
 
+        // PUT /api/v1/auth/me — ret eget navn og email
+        me.MapPut("/me", async (
+            UpdateProfileRequest request, ClaimsPrincipal principal, IAuthService authService) =>
+        {
+            if (GetUserId(principal) is not { } userId)
+                return Results.Unauthorized();
+
+            var user = await authService.UpdateProfileAsync(userId, request.FullName, request.Email);
+            return Results.Ok(ToProfile(user));
+        })
+        .WithName("UpdateMe")
+        .WithSummary("Ret egen profil (navn og email)");
+
+        // POST /api/v1/auth/me/password — skift egen adgangskode (kræver den nuværende)
+        me.MapPost("/me/password", async (
+            ChangeOwnPasswordRequest request, ClaimsPrincipal principal, IAuthService authService) =>
+        {
+            if (GetUserId(principal) is not { } userId)
+                return Results.Unauthorized();
+
+            await authService.ChangeOwnPasswordAsync(userId, request.CurrentPassword, request.NewPassword);
+            return Results.NoContent();
+        })
+        .WithName("ChangeMyPassword")
+        .WithSummary("Skift egen adgangskode — logger alle sessioner ud");
+
         // ═══════════ ADMIN: BRUGERADMINISTRATION ═══════════
         var users = app.MapGroup("/api/v1/users")
                        .WithTags("Users (admin)")
-                       .RequireAuthorization()
+                       .RequireAuthorization(AuthPolicies.Admin)
                        .WithOpenApi();
 
         // GET /api/v1/users
@@ -158,8 +173,13 @@ public static class AuthEndpoints
 
         // PATCH /api/v1/users/{id}/role
         users.MapPatch("/{id:int}/role", async (
-            int id, ChangeRoleRequest request, IAuthService authService) =>
+            int id, ChangeRoleRequest request, ClaimsPrincipal principal, IAuthService authService) =>
         {
+            // Admin må ikke fjerne sin egen admin-rolle (risiko for at ingen er admin)
+            if (GetUserId(principal) == id)
+                throw new ValidationException(new Dictionary<string, string[]>
+                    { ["roleId"] = ["Du kan ikke ændre din egen rolle."] });
+
             await authService.ChangeRoleAsync(id, request.RoleId);
             return Results.NoContent();
         })
@@ -177,14 +197,36 @@ public static class AuthEndpoints
         .WithSummary("Skift brugers password (admin) — invalider sessioner");
 
         // DELETE /api/v1/users/{id} — deaktivér (soft-delete)
-        users.MapDelete("/{id:int}", async (int id, IAuthService authService) =>
+        users.MapDelete("/{id:int}", async (int id, ClaimsPrincipal principal, IAuthService authService) =>
         {
+            if (GetUserId(principal) == id)
+                throw new ValidationException(new Dictionary<string, string[]>
+                    { ["id"] = ["Du kan ikke deaktivere dig selv."] });
+
             await authService.DeactivateUserAsync(id);
             return Results.NoContent();
         })
         .WithName("DeactivateUser")
         .WithSummary("Deaktivér bruger (admin) — bruger kan ikke logge ind");
     }
+
+    /// <summary>Den indloggede brugers id fra JWT (sub / NameIdentifier) — null hvis ingen.</summary>
+    private static int? GetUserId(ClaimsPrincipal principal)
+    {
+        var idClaim = principal.FindFirst(ClaimTypes.NameIdentifier) ?? principal.FindFirst("sub");
+        return int.TryParse(idClaim?.Value, out var id) ? id : null;
+    }
+
+    private static object ToProfile(User user) => new
+    {
+        user.Id,
+        user.Username,
+        user.Email,
+        user.FullName,
+        role = user.Role?.Name,
+        permissions = user.Role?.Permissions,
+        user.CreatedAt
+    };
 
     private static void SetRefreshCookie(HttpContext http, string refreshToken, DateTime expiresAt)
     {
@@ -205,6 +247,8 @@ public record RegisterRequest(string Username, string Password, string Email, st
 public record CreateUserRequest(string Username, string Password, string Email, string? FullName, int RoleId);
 public record ChangeRoleRequest(int RoleId);
 public record ChangePasswordRequest(string NewPassword);
+public record UpdateProfileRequest(string? FullName, string Email);
+public record ChangeOwnPasswordRequest(string CurrentPassword, string NewPassword);
 
 /// <summary>Markerer endpoints der skal være offentlige i JWT-middlewaren.</summary>
 public static class EndpointMetadataExtensions

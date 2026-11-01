@@ -71,7 +71,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ClockSkew = TimeSpan.FromSeconds(30)   // Tolerér små ur-forskelle
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options => options.AddAuthPolicies());
 
 // ═════════════════════════════════════════════════════════
 // AUTH SERVICE — login, JWT, refresh-tokens
