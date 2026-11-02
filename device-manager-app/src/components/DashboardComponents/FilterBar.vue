@@ -1,7 +1,20 @@
 <script setup>
-import { BDropdown, BDropdownItem } from 'bootstrap-vue-next'
+import { BFormSelect } from 'bootstrap-vue-next'
+import { computed } from 'vue'
 
-//Fix hardcodede data
+const props = defineProps({
+    departments: {type: Array, default: () => [] },
+    categories: {type: Array, default: () => [] },
+    shownCount: {type: Int16Array, default: () => []},
+    totalCount: {type: Int16Array, default: () => []}
+})
+
+const departmentOptions = computed(() => [ { id: null, name: 'Alle afdelinger' }, ...props.departments])
+const categoryOptions = computed (() => [ { id: null, name: 'Alle kategorier' }, ...props.categories])
+
+const selectedDepartmentId = defineModel('departmentId')
+const selectedCategoryId = defineModel('categoryId')
+
 </script>
 
 <template>
@@ -12,34 +25,28 @@ import { BDropdown, BDropdownItem } from 'bootstrap-vue-next'
         </div>
         <div class="department">
             <p class="department-title">Afdeling</p>
-            <BDropdown
-                text="Alle Afdelinger"
-                variant="outline-secondary"
+            <BFormSelect
+                v-model="selectedDepartmentId"
+                text-field="name"
+                value-field="id"
+                :options="departmentOptions"
                 size="sm"
                 class="department-dropdown me-2"
-            >
-                <BDropdownItem>Afdeling 1</BDropdownItem>
-                <BDropdownItem>Afdeling 2</BDropdownItem>
-                <BDropdownItem>Afdeling 3</BDropdownItem>
-                <BDropdownItem>Afdeling 4</BDropdownItem>
-            </BDropdown>
+            />
         </div>
         <div class="type">
-            <p class="type-title">Type</p>
-            <BDropdown
-                text="Alle Typer"
-                variant="outline-secondary"
+            <p class="type-title">Kategori</p>
+            <BFormSelect
+                v-model="selectedCategoryId"
+                text-field="name"
+                value-field="id"
+                :options="categoryOptions"
                 size="sm"
                 class="type-dropdown me-2"
-            >
-                <BDropdownItem>Type 1</BDropdownItem>
-                <BDropdownItem>Type 2</BDropdownItem>
-                <BDropdownItem>Type 3</BDropdownItem>
-                <BDropdownItem>Type 4</BDropdownItem>
-            </BDropdown>
+            />
         </div>
         <div class="subtext">
-            <p class="filter-subtext">Viser 146 af 146 enheder</p>
+            <p class="filter-subtext">Viser {{ props.shownCount}} af {{props.totalCount}} enheder</p>
         </div>
     </div>
 </template>
@@ -93,16 +100,6 @@ import { BDropdown, BDropdownItem } from 'bootstrap-vue-next'
 
     .filter-title {
         color: #888;
-    }
-
-    .department-dropdown :deep(.btn) {
-    --bs-btn-color: #212529;
-    --bs-btn-hover-color: #212529;
-    }
-
-    .type-dropdown :deep(.btn) {
-        --bs-btn-color: #212529;
-        --bs-btn-hover-color: #212529;
     }
 
 </style>

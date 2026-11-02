@@ -24,9 +24,9 @@ export const useDeviceStore = defineStore('devices', () => {
   const detailError = ref(null)
   const detailNotFound = ref(false)
   // Hele bestanden til advarslerne — adskilt fra tabellens side og dens loading/error
-  const flagDevices = ref([])
-  const flagsLoading = ref(false)
-  const flagsError = ref(null)
+  const allDevices = ref([])
+  const deviceLoading = ref(false)
+  const deviceError = ref(null)
   const loading = ref(false)
   const error = ref(null)
   const searchQuery = ref('')
@@ -39,10 +39,9 @@ export const useDeviceStore = defineStore('devices', () => {
 
   // Enheder med mindst én advarsel — røde først, derefter flest advarsler
   const flaggedDevices = computed(() =>
-    flagDevices.value
+    allDevices.value
       .map(device => {
-        // Søgelisten sender ikke statuslogs med, så reglerne om status springes over
-        const flags = flagsForDevice(device, { statusKnown: false })
+        const flags = flagsForDevice(device, { statusKnown: true })
         return { device, flags, severity: flags[0]?.severity }
       })
       .filter(item => item.flags.length > 0)
@@ -112,10 +111,10 @@ export const useDeviceStore = defineStore('devices', () => {
     }
   }
 
-  async function fetchFlagDevices() {
-    if (flagsLoading.value) return
-    flagsLoading.value = true
-    flagsError.value = null
+  async function fetchAllDevices() {
+    if (deviceLoading.value) return
+    deviceLoading.value = true
+    deviceError.value = null
     try {
       const [result, systems] = await Promise.all([
         deviceApi.search('', 1, ALL_DEVICES_PAGE_SIZE),
@@ -123,11 +122,11 @@ export const useDeviceStore = defineStore('devices', () => {
       ])
       // Søgelisten sender kun osId — OS slås op lokalt i stedet for pr. enhed
       const osById = new Map(systems.map(os => [os.id, os]))
-      flagDevices.value = result.map(device => ({ ...device, os: osById.get(device.osId) }))
+      allDevices.value = result.map(device => ({ ...device, os: osById.get(device.osId) }))
     } catch (err) {
-      flagsError.value = err.response?.data?.error || 'Kunne ikke hente advarsler'
+      deviceError.value = err.response?.data?.error || 'Kunne ikke hente advarsler'
     } finally {
-      flagsLoading.value = false
+      deviceLoading.value = false
     }
   }
 
@@ -250,9 +249,9 @@ export const useDeviceStore = defineStore('devices', () => {
     detailLoading,
     detailError,
     detailNotFound,
-    flagDevices,
-    flagsLoading,
-    flagsError,
+    allDevices,
+    deviceLoading,
+    deviceError,
     flaggedDevices,
     loading,
     error,
@@ -265,7 +264,7 @@ export const useDeviceStore = defineStore('devices', () => {
     goToPage,
     fetchBySerial,
     fetchById,
-    fetchFlagDevices,
+    fetchAllDevices,
     updateStatus,
     updateDeviceComment,
     clearCurrent,

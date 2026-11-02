@@ -8,7 +8,7 @@ const props = defineProps({
     items: {type: Array, default: () => []},
     loading: {type: Boolean, default: false},
     error: {type: String, default: null},
-    // Enhedens egen side: kun den ene enhed, så filtre, statusnote og klik videre udelades
+    // Enhedens egen side: kun den ene enhed, så filtre og klik videre udelades
     singleDevice: {type: Boolean, default: false}
 })
 
@@ -92,9 +92,6 @@ function onHidden() {
 
         <template v-else>
             <template v-if="!singleDevice">
-                <p class="status-note">
-                    Regler, der kræver enhedens status (fx "aktiv, men ikke logget på"), tjekkes indtil videre kun på enhedens egen side.
-                </p>
 
                 <div class="filters">
                     <BFormSelect v-model="selectedSeverity" :options="severityOptions" size="sm" aria-label="Filtrér på farve" />
@@ -140,10 +137,6 @@ function onHidden() {
 </template>
 
 <style scoped>
-    .status-note {
-        font-size: 0.85rem;
-        color: #888;
-    }
 
     .filters {
         display: flex;

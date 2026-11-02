@@ -13,17 +13,22 @@ import DashboardCard from '../components/DashboardComponents/DashboardCard.vue';
 import DataFlagsModal from '../components/DashboardComponents/DataFlagsModal.vue';
 import PageHeader from '../components/PageHeader.vue';
 import { BRow, BCol } from 'bootstrap-vue-next'
+import { currentAssignment } from '../utils/devices.js';
+import { daysSince } from '../utils/devices.js';
+import { currentStatusLog } from '../utils/devices.js';
 
 const authStore = useAuthStore()
 const deviceStore = useDeviceStore()
 
 const showFlags = ref(false)
+const selectedDepartmentId = ref(null)
+const selectedCategoryId = ref(null)
 
 // Hver enhed tæller i sin værste farve, så røde og gule tilsammen giver totalen
 const flagKpi = computed(() => {
   // "…" og "–" i stedet for 0, som ville ligne, at alt er fint
-  if (deviceStore.flagsLoading) return { value: '…', subtext: 'Henter advarsler' }
-  if (deviceStore.flagsError) return { value: '–', subtext: 'Kunne ikke hente advarsler' }
+  if (deviceStore.deviceLoading) return { value: '…', subtext: 'Henter advarsler' }
+  if (deviceStore.deviceError) return { value: '–', subtext: 'Kunne ikke hente advarsler' }
 
   const flagged = deviceStore.flaggedDevices
   const red = flagged.filter(item => item.severity === 'danger').length
@@ -32,13 +37,32 @@ const flagKpi = computed(() => {
 
 //Fix hardcoded data
 const kpis = computed(() => [
-  { label: 'Enheder i alt', value: 5000, icon: 'bi-laptop', subtext: '+8 siden sidste måned', iconBg: '#eef2fb', iconColor: '#7184b7' },
-  { label: 'Aktive enheder', value: 4000, icon: 'bi-check-circle', subtext: '1000 enheder ikke i drift', iconBg: '#e9f9ef', iconColor: '#22c55e' },
+  { label: 'Enheder i alt', value: filteredDevices.value.length, icon: 'bi-laptop', subtext: `+${newLastMonth.value} siden sidste måned`, iconBg: '#eef2fb', iconColor: '#7184b7' },
+  { label: 'Aktive enheder', value: 2, icon: 'bi-check-circle', subtext: '1000 enheder ikke i drift', iconBg: '#e9f9ef', iconColor: '#22c55e' },
   { label: 'Datainkonsistens', ...flagKpi.value, icon: 'bi-exclamation-triangle', iconBg: '#fef3e2', iconColor: '#dd8218', clickable: true },
   { label: 'Refurb', value: 14, icon: 'bi-arrow-repeat', subtext: '6 klar til genudlevering', iconBg: '#f4eefe', iconColor: '#8b51ef' },
 ])
 
-onMounted(deviceStore.fetchFlagDevices)
+const newLastMonth = computed (() => 
+  filteredDevices.value.filter(device => {
+    const days = daysSince(device.createdDate)
+    return days !== null && days <= 30
+  }).length
+)
+
+onMounted(() => {
+  deviceStore.fetchAllDevices()
+  deviceStore.fetchCategories()
+  deviceStore.fetchDepartments()
+})
+
+const filteredDevices = computed (() => 
+  deviceStore.allDevices.filter(device => (selectedCategoryId.value === null ||device.categoryId === selectedCategoryId.value) && 
+  (selectedDepartmentId.value === null || currentAssignment(device)?.departmentId === selectedDepartmentId.value))
+)
+
+const shownCount = computed (() => filteredDevices.value.length)
+const totalCount = computed (() => deviceStore.allDevices.length)
 
 </script>
 
@@ -49,9 +73,15 @@ onMounted(deviceStore.fetchFlagDevices)
       subtitle="Overblik over enhedsbestand, fordeling og datakvalitet" />
 
     <div class="dashboard-content">
-
       <div class="dashboard-filter">
-        <FilterBar />
+        <FilterBar 
+        :categories="deviceStore.categories" 
+        :departments="deviceStore.departments" 
+        :shownCount="shownCount"
+        :totalCount="totalCount"
+        v-model:departmentId="selectedDepartmentId" 
+        v-model:categoryId="selectedCategoryId"
+        />
       </div>
 
       <!-- Kpi Kort -->
@@ -64,9 +94,9 @@ onMounted(deviceStore.fetchFlagDevices)
       <DataFlagsModal
         v-model="showFlags"
         :items="deviceStore.flaggedDevices"
-        :loading="deviceStore.flagsLoading"
-        :error="deviceStore.flagsError"
-        @retry="deviceStore.fetchFlagDevices"
+        :loading="deviceStore.deviceLoading"
+        :error="deviceStore.deviceError"
+        @retry="deviceStore.fetchAllDevices"
       />
     
   
