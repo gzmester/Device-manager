@@ -50,6 +50,7 @@ public class DeviceRepository : Repository<Device>, IDeviceRepository
         => await _dbSet
             .Include(d => d.Category)
             .Include(d => d.DeviceUsers)
+            .Include(d => d.DeviceStatusLogs).ThenInclude(l => l.Status)
             .Where(d => d.Hostname.Contains(query)
                      || d.SerialNumber.Contains(query)
                      || d.Imei != null && d.Imei.Contains(query)
