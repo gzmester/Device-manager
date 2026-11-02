@@ -1,11 +1,17 @@
 <script setup>
 import { BTable } from 'bootstrap-vue-next';
-import { currentAssignment, formatDate } from '@/utils/devices'
+import { currentAssignment, currentStatusLog, formatDate } from '@/utils/devices'
+import StatusBadge from '@/components/StatusBadge.vue'
 const props = defineProps({
     devices: {type: Array, default: () => []},
     itDepartments: {type: Array, default: () => []},
     departments: {type: Array, default: () => []}
 })
+
+function currentStatus(device)
+{
+    return currentStatusLog(device)?.status?.name
+}
 
 function currentUser(device)
 {
@@ -35,7 +41,7 @@ function departmentName(id)
             { key: 'serialNumber', label: 'Serienummer' },
             { key: 'modelName', label: 'Model' },
             { key: 'category', label: 'Kategori' },
-            { key: 'deviceActive', label: 'Status' },
+            { key: 'status', label: 'Status' },
             { key: 'deviceUsers', label: 'Bruger' },
             { key: 'department', label: 'Afdeling' },
             { key: 'createdDate', label: 'Dato'}
@@ -53,8 +59,9 @@ function departmentName(id)
         <template #cell(modelName)="data">
             <span> {{ data.item.modelName || '-' }}</span>
         </template>
-        <template #cell(deviceActive)="data">
-            <span> {{ data.item.deviceActive ? "Aktiv" : "Inaktiv" }}</span>
+        <template #cell(status)="data">
+            <StatusBadge v-if="currentStatus(data.item)" :status="currentStatus(data.item)" />
+            <span v-else>–</span>
         </template>
         <template #cell(deviceUsers)="data">
             <span>{{ currentUser(data.item) || '-'}}</span>
