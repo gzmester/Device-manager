@@ -5,8 +5,10 @@ import { notify } from '@/composables/useNotify'
 
 /**
  * Auth store — login med brugernavn/password (JWT).
- * Access-token og brugeroplysninger gemmes i localStorage mellem sessioner;
- * refresh-token ligger i en HttpOnly-cookie, som kun API'et kan læse.
+ *
+ * WEB: refresh-token i HttpOnly-cookie — sættes af API'et (withCredentials).
+ * NATIVE (Capacitor): refresh-token gemmes i localStorage og sendes i body,
+ * fordi SameSite=Strict-cookien blokeres på tværs af origins.
  */
 export const useAuthStore = defineStore('auth', () => {
   const accessToken = ref(localStorage.getItem('access_token') || '')
@@ -29,13 +31,6 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('auth_user', JSON.stringify(newUser))
   }
 
-  function clearSession() {
-    accessToken.value = ''
-    user.value = null
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('auth_user')
-  }
-
   async function login(username, password) {
     setSession(await authApi.login(username, password))
     notify.success(`Logget ind som ${user.value.fullName || user.value.username}`)
@@ -56,6 +51,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
     clearSession()
     if (!silent) notify.info('Logget ud')
+  }
+
+  function clearSession() {
+    accessToken.value = ''
+    user.value = null
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('auth_user')
+    localStorage.removeItem('refresh_token')
   }
 
   return {

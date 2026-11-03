@@ -98,6 +98,16 @@ builder.Services.AddOpenApi(options =>
     // Security-schemes så Scalar/Swagger-UI kan teste med API-nøgle ELLER JWT
     options.AddDocumentTransformer((document, context, ct) =>
     {
+        // Overskriv server-URL så Scalar bruger den korrekte eksterne URL.
+        // Bag Traefik kører APIen internt på http://+:5207, men udefra er den
+        // kun tilgængelig på https://api.slottetsql.duckdns.org. Uden dette
+        // ville Scalar prøve at sende til http:// og browseren blokerer (mixed content).
+        var publicUrl = Env.GetString("PUBLIC_API_URL", "https://api.slottetsql.duckdns.org");
+        document.Servers = new List<Microsoft.OpenApi.Models.OpenApiServer>
+        {
+            new() { Url = publicUrl, Description = "Public API (via Traefik + Let's Encrypt)" }
+        };
+
         document.Components ??= new();
         document.Components.SecuritySchemes = new Dictionary<string, Microsoft.OpenApi.Models.OpenApiSecurityScheme>
         {
@@ -145,12 +155,12 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-// CORS — tillad Vue frontend (development + production)
+// CORS — tillad Vue frontend (development + production) + Capacitor iOS/Android-app
 // CORS_ORIGINS i .env: kommasepareret liste af tilladte origins.
-// Default: http://localhost:5173,http://localhost:5174 (Vite dev)
+// Default: Vite dev + Capacitor native-apps (ios/android bruger disse origins).
 // Tilføj fx http://localhost:3000, http://192.168.0.42:5173 hvis teamet kører derfra.
 var corsOrigins = Env.GetString("CORS_ORIGINS",
-    "http://localhost:5173,http://localhost:5174")
+    "http://localhost:5173,http://localhost:5174,capacitor://localhost,ionic://localhost")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
 builder.Services.AddCors(options =>

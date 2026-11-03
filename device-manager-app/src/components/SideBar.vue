@@ -1,20 +1,34 @@
 <script setup>
-    const navItems = [
-        { to: '/', icon: 'bi-grid-1x2-fill', label: 'Dashboard' },
-        { to: '/devices', icon: 'bi-laptop', label: 'Devices' },
-        { to: '/loanshark', icon: 'bi bi-book', label: 'LoanShark' },
-        { to: '/reports', icon: 'bi bi-flag', label: 'Reports' },
-        { to: '/users', icon: 'bi bi-people', label: 'Users' },
-        { to: '/settings', icon: 'bi-gear', label: 'Settings' }
-    ]
+defineProps({
+  /** Mobil: drawer er åben (slide-in) eller lukket */
+  menuOpen: {
+    type: Boolean,
+    default: false
+  }
+})
+
+const emit = defineEmits(['close'])
+
+const navItems = [
+    { to: '/', icon: 'bi-grid-1x2-fill', label: 'Dashboard' },
+    { to: '/devices', icon: 'bi-laptop', label: 'Devices' },
+    { to: '/loanshark', icon: 'bi bi-book', label: 'LoanShark' },
+    { to: '/reports', icon: 'bi bi-flag', label: 'Reports' },
+    { to: '/users', icon: 'bi bi-people', label: 'Users' },
+    { to: '/settings', icon: 'bi-gear', label: 'Settings' }
+]
 </script>
 
 <template>
-    <aside class="app-sidebar d-flex flex-column">
+    <aside class="app-sidebar d-flex flex-column" :class="{ 'drawer-open': menuOpen }">
         <!-- Titel og Icon -->
          <div class="sidebar-titel d-flex align-items-center gap-3">
             <i class="bi bi-display brand-icon"></i>
             <span class="brand-text">Device Manager</span>
+            <!-- Mobil: luk drawer -->
+            <button class="drawer-close d-lg-none ms-auto" type="button" @click="emit('close')" aria-label="Luk menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
          </div>
 
         <!-- Navigation -->
@@ -25,6 +39,7 @@
                         :to="item.to"
                         class="nav-link d-flex align-items-center gap-3"
                         active-class="active-link"
+                        @click="emit('close')"
                 >
                     <i :class="['bi', item.icon]"></i>
                     <span>{{ item.label }}</span>
@@ -117,6 +132,54 @@
     background-color: #e8eefc !important;
     color: #294fa8 !important;
     font-weight: 600;
+}
+
+/* ── Drawer-luk-knap (kun mobil) ── */
+.drawer-close {
+    display: none;
+}
+
+/* ── Mobil: sidebar bliver til slide-in drawer ── */
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 1050;
+
+        width: min(280px, 82vw);
+        min-width: 0;
+        height: 100vh;
+
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .app-sidebar.drawer-open {
+        transform: translateX(0);
+    }
+
+    .drawer-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 38px;
+        height: 38px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+
+        font-size: 1.2rem;
+        color: #43546e;
+    }
+
+    .drawer-close:active {
+        background: #f5f7fc;
+    }
 }
 
 </style>

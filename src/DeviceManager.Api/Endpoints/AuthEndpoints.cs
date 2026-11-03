@@ -34,6 +34,8 @@ public static class AuthEndpoints
             {
                 accessToken = result.AccessToken,
                 expiresAt = result.AccessTokenExpiresAt,
+                refreshToken = result.RefreshToken,        // native-apps (Capacitor) kan ikke bruge HttpOnly-cookie
+                refreshTokenExpiresAt = result.RefreshTokenExpiresAt,
                 user = new
                 {
                     result.User.Id,
@@ -42,7 +44,6 @@ public static class AuthEndpoints
                     result.User.FullName,
                     role = result.User.Role?.Name
                 }
-                // refresh-token i HttpOnly-cookie — IKKE i body
             });
         })
         .WithName("Login")

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BForm, BFormGroup, BFormInput, BButton, BAlert, BSpinner } from 'bootstrap-vue-next'
 import { useAuthStore } from '@/stores/auth'
+import { notify } from '@/composables/useNotify'
 
 const authStore = useAuthStore()
 const route = useRoute()
@@ -17,6 +18,7 @@ async function handleLogin() {
   error.value = null
   if (!username.value.trim() || !password.value) {
     error.value = 'Udfyld brugernavn og adgangskode'
+    notify.warning('Udfyld brugernavn og adgangskode')
     return
   }
 
@@ -25,7 +27,11 @@ async function handleLogin() {
     await authStore.login(username.value.trim(), password.value)
     router.push(route.query.redirect || '/')
   } catch (err) {
-    error.value = err.response?.data?.error || 'Kunne ikke logge ind'
+    const msg = err?.response?.data?.error
+      ?? err?.response?.data?.title
+      ?? 'Kunne ikke logge ind — tjek brugernavn og adgangskode'
+    error.value = msg
+    notify.error(msg)
   } finally {
     loading.value = false
   }
@@ -68,8 +74,14 @@ async function handleLogin() {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
-    margin: -1.5rem -0.75rem 0;
+
+    /* dvh = dynamisk viewport-højde — virker korrekt i iOS WebView,
+       hvor 100vh ikke følger med når UI-linjer vises/skjules */
+    min-height: 100dvh;
+    margin: 0 -12px;
+    padding: 24px 16px;
+    box-sizing: border-box;
+
     background-color: #f4f6fa;
   }
 

@@ -1,11 +1,13 @@
 import axios from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5207/api/v1'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.slottetsql.duckdns.org/api/v1'
 
 /**
  * Axios instance med JWT-authentication.
- * Access-token gemmes i localStorage efter login; refresh-token er en
- * HttpOnly-cookie, derfor withCredentials.
+ * - Access-token (JWT, ~8 min) sendes som Authorization: Bearer ...
+ * - withCredentials: true — sender/læser HttpOnly refresh-cookie (web)
+ * - Fallback: X-API-Key hvis ingen JWT er gemt (machine-to-machine)
+ * - Ved 401: forsøg ÉN refresh, gentag derefter kaldet
  */
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -15,11 +17,16 @@ const apiClient = axios.create({
   }
 })
 
-// Request interceptor — tilføj Bearer-token
+// Request interceptor — sæt auth-header
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
+  const accessToken = localStorage.getItem('access_token')
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`
+  } else {
+    const apiKey = localStorage.getItem('api_key')
+    if (apiKey) {
+      config.headers['X-API-Key'] = apiKey
+    }
   }
   return config
 })
@@ -57,6 +64,7 @@ apiClient.interceptors.response.use(
     if (import.meta.env.VITE_AUTH_ENABLED === 'true') {
       window.location.href = '/login'
     }
+
     return Promise.reject(error)
   }
 )
