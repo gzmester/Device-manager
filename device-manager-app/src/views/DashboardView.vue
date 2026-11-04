@@ -38,9 +38,9 @@ const flagKpi = computed(() => {
 //Fix hardcoded data
 const kpis = computed(() => [
   { label: 'Enheder i alt', value: filteredDevices.value.length, icon: 'bi-laptop', subtext: `+${newLastMonth.value} siden sidste måned`, iconBg: '#eef2fb', iconColor: '#7184b7' },
-  { label: 'Aktive enheder', value: 2, icon: 'bi-check-circle', subtext: '1000 enheder ikke i drift', iconBg: '#e9f9ef', iconColor: '#22c55e' },
+  { label: 'Aktive enheder', value: currentlyActive.value, icon: 'bi-check-circle', subtext: `${notActive.value} enheder ikke aktive`, iconBg: '#e9f9ef', iconColor: '#22c55e' },
   { label: 'Datainkonsistens', ...flagKpi.value, icon: 'bi-exclamation-triangle', iconBg: '#fef3e2', iconColor: '#dd8218', clickable: true },
-  { label: 'Refurb', value: 14, icon: 'bi-arrow-repeat', subtext: '6 klar til genudlevering', iconBg: '#f4eefe', iconColor: '#8b51ef' },
+  { label: 'Refurb', value: atRefurb.value, icon: 'bi-arrow-repeat', subtext: `${readyToUse.value} klar til genudlevering`, iconBg: '#f4eefe', iconColor: '#8b51ef' },
 ])
 
 const newLastMonth = computed (() => 
@@ -48,6 +48,30 @@ const newLastMonth = computed (() =>
     const days = daysSince(device.createdDate)
     return days !== null && days <= 30
   }).length
+)
+
+const currentlyActive = computed(() => 
+  filteredDevices.value.filter(device => 
+    currentStatusLog(device)?.status?.name === "Aktiv"
+  ).length
+)
+
+const notActive = computed(() => 
+  filteredDevices.value.filter(device => 
+    currentStatusLog(device)?.status?.name !== "Aktiv"
+  ).length
+)
+
+const atRefurb = computed(() => 
+  filteredDevices.value.filter(device => 
+    currentStatusLog(device)?.status?.name === "Til_Refurb" || currentStatusLog(device)?.status?.name === "Afhentet_af_Refurb"
+  ).length
+)
+
+const readyToUse = computed(() => 
+filteredDevices.value.filter(device => 
+  currentStatusLog(device)?.status?.name === "Brugt_lager"
+  ).length
 )
 
 onMounted(() => {
@@ -103,8 +127,8 @@ const totalCount = computed (() => deviceStore.allDevices.length)
       <!-- Grafer: 2 pr. række -->
       <BRow class="g-3">
         <BCol :md="6">
-          <DashboardCard title="Enhedstyper" link="5000">
-            <DeviceTypeChart />
+          <DashboardCard title="Enhedstyper" :link="filteredDevices.length" >
+            <DeviceTypeChart :devices="filteredDevices" />
           </DashboardCard>
         </BCol>
         <BCol :md="6">
