@@ -8,7 +8,6 @@ import FilterBar from '../components/DashboardComponents/FilterBar.vue';
 import GraphCard from '../components/DashboardComponents/GraphCard.vue';
 import KpiCard from '../components/DashboardComponents/KpiCard.vue';
 import StatusDonutChart from '../components/DashboardComponents/StatusDonutChart.vue';
-import VerticalBarChart from '../components/DashboardComponents/VerticalBarChart.vue';
 import DashboardCard from '../components/DashboardComponents/DashboardCard.vue';
 import DataFlagsModal from '../components/DashboardComponents/DataFlagsModal.vue';
 import PageHeader from '../components/PageHeader.vue';
@@ -16,6 +15,7 @@ import { BRow, BCol } from 'bootstrap-vue-next'
 import { currentAssignment } from '../utils/devices.js';
 import { daysSince } from '../utils/devices.js';
 import { currentStatusLog } from '../utils/devices.js';
+import DepartmentChart from '../components/DashboardComponents/DepartmentChart.vue';
 
 const authStore = useAuthStore()
 const deviceStore = useDeviceStore()
@@ -74,10 +74,10 @@ filteredDevices.value.filter(device =>
   ).length
 )
 
-onMounted(() => {
-  deviceStore.fetchAllDevices()
-  deviceStore.fetchCategories()
-  deviceStore.fetchDepartments()
+onMounted(async() => {
+  await deviceStore.fetchAllDevices()
+  await deviceStore.fetchCategories()
+  await deviceStore.fetchDepartments()
 })
 
 const filteredDevices = computed (() => 
@@ -133,7 +133,7 @@ const totalCount = computed (() => deviceStore.allDevices.length)
         </BCol>
         <BCol :md="6">
           <DashboardCard title="Fordeling pr. afdeling" link="5 afdelinger">
-            <VerticalBarChart />
+            <DepartmentChart :devices="filteredDevices" :departments="deviceStore.departments"/>
           </DashboardCard>
         </BCol>
         <BCol :md="6">
