@@ -85,8 +85,24 @@ const filteredDevices = computed (() =>
   (selectedDepartmentId.value === null || currentAssignment(device)?.departmentId === selectedDepartmentId.value))
 )
 
+const filteredDepartments = computed (() => {
+  const departmentIds = (filteredDevices.value ?? [])
+        .map(device => currentAssignment(device)?.departmentId)
+        .filter(departmentId => departmentId !== undefined)
+
+      return new Set(departmentIds).size
+}
+)
+
 const shownCount = computed (() => filteredDevices.value.length)
 const totalCount = computed (() => deviceStore.allDevices.length)
+
+const filterText = computed(() => {
+  const department =  deviceStore.departments.find(d => d.id === selectedDepartmentId.value)?.name
+  const category = deviceStore.categories.find(c => c.id === selectedCategoryId.value)?.name
+
+  return [department, category].filter(Boolean).join(' . ') || 'Hele bestanden'
+})
 
 </script>
 
@@ -132,13 +148,13 @@ const totalCount = computed (() => deviceStore.allDevices.length)
           </DashboardCard>
         </BCol>
         <BCol :md="6">
-          <DashboardCard title="Fordeling pr. afdeling" link="5 afdelinger">
+          <DashboardCard title="Fordeling pr. afdeling" :link="`${filteredDepartments} afdelinger`">
             <DepartmentChart :devices="filteredDevices" :departments="deviceStore.departments"/>
           </DashboardCard>
         </BCol>
         <BCol :md="6">
-          <DashboardCard title="Status" link="Hele bestanden">
-            <StatusDonutChart />
+          <DashboardCard title="Status" :link="filterText">
+            <StatusDonutChart :devices="filteredDevices" />
           </DashboardCard>
         </BCol>
         <BCol :md="6">

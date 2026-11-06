@@ -8,9 +8,19 @@ export const DEVICE_STATUSES = [
   { value: 'Afhentet_af_Refurb', text: 'Afhentet af Refurb', variant: 'info' },
   { value: 'Userinaktiv', text: 'User Inaktiv', variant: 'secondary' },
   { value: 'Brugt_lager', text: 'Brugt Lager', variant: 'dark' },
-  { value: 'Reservedele', text: 'Reservedele', variant: 'secondary' },
+  { value: 'Reservedele', text: 'Reservedele', variant: 'primary' },
   { value: 'Tyveri', text: 'Tyveri', variant: 'danger' }
 ]
+
+export const VARIANT_COLORS = {
+  success: '#198754',
+  warning: '#ffc107',
+  info: '#0dcaf0',
+  secondary: '#6c757d',
+  dark: '#212529',
+  danger: '#dc3545',
+  primary: '#0d6efd'
+}
 
 const byValue = Object.fromEntries(DEVICE_STATUSES.map(s => [s.value, s]))
 
