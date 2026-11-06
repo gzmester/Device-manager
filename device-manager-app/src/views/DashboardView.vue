@@ -11,6 +11,7 @@ import StatusDonutChart from '../components/DashboardComponents/StatusDonutChart
 import DashboardCard from '../components/DashboardComponents/DashboardCard.vue';
 import DataFlagsModal from '../components/DashboardComponents/DataFlagsModal.vue';
 import PageHeader from '../components/PageHeader.vue';
+import AgeChart from '../components/DashboardComponents/AgeChart.vue';
 import { BRow, BCol } from 'bootstrap-vue-next'
 import { currentAssignment } from '../utils/devices.js';
 import { daysSince } from '../utils/devices.js';
@@ -104,6 +105,12 @@ const filterText = computed(() => {
   return [department, category].filter(Boolean).join(' . ') || 'Hele bestanden'
 })
 
+const devicesWithNoAge = computed (() => {
+  const currentlyNullCount = filteredDevices.value.filter(d => daysSince(d.bssDate) === null).length
+
+  return currentlyNullCount
+})
+
 </script>
 
 <template>
@@ -125,7 +132,7 @@ const filterText = computed(() => {
       </div>
 
       <!-- Kpi Kort -->
-      <BRow class="g-3 mb-4">
+      <BRow class="g-3 mb-3">
         <BCol v-for="kpi in kpis" :key="kpi.label" :md="3">
           <KpiCard v-bind="kpi" @click="showFlags = !!kpi.clickable" />
         </BCol>
@@ -141,32 +148,28 @@ const filterText = computed(() => {
     
   
       <!-- Grafer: 2 pr. række -->
-      <BRow class="g-3">
-        <BCol :md="6">
+      <BRow class="g-3 graph-row">
+        <BCol :md="6" class="graph-col">
           <DashboardCard title="Enhedstyper" :link="filteredDevices.length" >
             <DeviceTypeChart :devices="filteredDevices" />
           </DashboardCard>
         </BCol>
-        <BCol :md="6">
+        <BCol :md="6" class="graph-col">
           <DashboardCard title="Fordeling pr. afdeling" :link="`${filteredDepartments} afdelinger`">
             <DepartmentChart :devices="filteredDevices" :departments="deviceStore.departments"/>
           </DashboardCard>
         </BCol>
-        <BCol :md="6">
+        <BCol :md="6" class="graph-col">
           <DashboardCard title="Status" :link="filterText">
             <StatusDonutChart :devices="filteredDevices" />
           </DashboardCard>
         </BCol>
-        <BCol :md="6">
-          <DashboardCard title="Alderfordeling">
-            <VerticalBarChart />
+        <BCol :md="6" class="graph-col">
+          <DashboardCard title="Alderfordeling" :link="`${devicesWithNoAge} uden dato`">
+            <AgeChart :devices="filteredDevices"/>
           </DashboardCard>
         </BCol>
       </BRow>
-
-      <div class="dataquality">
-        <DataConsistencyBanner />
-      </div>
     </div>
   </div>
 
@@ -182,12 +185,62 @@ const filterText = computed(() => {
 
   .dashboard-content {
     background-color: #f4f6fa;
-    min-height: 100vh;
-    margin-left: -1.5rem;
-    margin-right: -1.5rem;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    /* Matcher BContainer fluid's padding (0.75rem), så den grå baggrund går ud til kanten uden at stikke udenfor */
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
     padding-top: 1px;
+    padding-bottom: 1rem;
+  }
+
+  /* Mere kompakte kort og filter kun på denne side (komponenterne deles med andre views) */
+  .dashboard-content :deep(.filter-wrap) {
+    margin: 12px 0;
+  }
+
+  .dashboard-content :deep(.kpi-card) {
+    padding: 14px 16px;
+  }
+
+  .dashboard-content :deep(.dashboard-card) {
+    padding: 16px;
+  }
+
+  .dashboard-content :deep(.dashboard-card-header) {
+    margin-bottom: 8px;
+  }
+
+  /* Små skærme: fast grafhøjde, siden må scrolle */
+  .graph-col {
+    height: 300px;
+  }
+
+  /* Store skærme (fx 1920x1080): alt skal passe på én skærm uden scroll */
+  @media (min-width: 1200px) and (min-height: 850px) {
+    .dashboard-view {
+      /* App.vue's mt-4 (1.5rem) trækkes fra, så bunden flugter med skærmen */
+      height: calc(100vh - 1.5rem);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dashboard-content {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .graph-row {
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* To rækker deler højden; gutter-y trækkes fra pga. Bootstraps margin-top på kolonnerne */
+    .graph-col {
+      height: calc(50% - var(--bs-gutter-y));
+    }
   }
 
   .header-titel {

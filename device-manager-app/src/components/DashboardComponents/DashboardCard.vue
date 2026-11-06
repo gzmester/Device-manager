@@ -8,7 +8,9 @@
             <p>{{ title }}</p>
             <span v-if="link" class="dashboard-card-link">{{ link }}</span>
         </div>
-        <slot />
+        <div class="dashboard-card-body">
+            <slot />
+        </div>
     </div>
 </template>
 
@@ -19,6 +21,14 @@
         padding: 20px;
         box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dashboard-card-body {
+        flex: 1;
+        min-height: 0;
+        position: relative;
     }
 
     .dashboard-card-header {

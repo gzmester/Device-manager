@@ -33,7 +33,7 @@ const chartData = computed(() => ({
 )
 
 const chartOptions = {
-    aspectRatio: 2,
+    maintainAspectRatio: false,
     plugins: {
         legend: { position: 'right'}
     }
@@ -49,12 +49,17 @@ function statusColor(name)
 </script>
 
 <template>
-    <Doughnut
-        :data="chartData"
-        :options="chartOptions"
-    />
+    <div class="chart-wrap">
+        <Doughnut
+            :data="chartData"
+            :options="chartOptions"
+        />
+    </div>
 </template>
 
 <style scoped>
-
+    .chart-wrap {
+        position: relative;
+        height: 100%;
+    }
 </style>

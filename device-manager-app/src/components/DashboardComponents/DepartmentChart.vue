@@ -39,8 +39,8 @@ const departmentCounts = computed(() => {
         ).length
     })).sort((a, b) => b.count - a.count)
 
-    const top = sorted.slice(0, 10)
-    const rest = sorted.slice(10)
+    const top = sorted.slice(0, 8)
+    const rest = sorted.slice(8)
 
     if(rest.length === 0)
     {
