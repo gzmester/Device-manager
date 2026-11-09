@@ -1,3 +1,4 @@
+using DeviceManager.Api.Configuration;
 using DeviceManager.Core.Interfaces.Services;
 
 namespace DeviceManager.Api.Endpoints;
@@ -6,7 +7,7 @@ namespace DeviceManager.Api.Endpoints;
 /// Endpoints for simuleret Intune-/Azure AD-synkronisering.
 /// ⚠️ Servicesne er simuleret mod lokal DB (devicemanager_rasmus) — interfaces er
 /// identiske med rigtige Graph-implementeringer, så de kan byttes ud 1:1 senere.
-/// Alle endpoints kræver autentifikation (JWT eller API-nøgle).
+/// Alle endpoints kræver admin (JWT eller API-nøgle) — sync skriver til databasen.
 /// </summary>
 public static class SyncEndpoints
 {
@@ -14,7 +15,7 @@ public static class SyncEndpoints
     {
         var group = app.MapGroup("/api/v1/sync")
                        .WithTags("Sync")
-                       .RequireAuthorization()
+                       .RequireAuthorization(AuthPolicies.Admin)
                        .WithOpenApi();
 
         // GET /api/v1/sync/intune/serial/{serialNumber}

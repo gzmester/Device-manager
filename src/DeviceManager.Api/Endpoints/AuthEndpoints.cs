@@ -48,6 +48,7 @@ public static class AuthEndpoints
         })
         .WithName("Login")
         .WithSummary("Login med username/password — returnerer JWT + refresh-cookie")
+        .RequireRateLimiting(RateLimiting.Login)
         .AllowAnonymousEndpoint();
 
         // POST /api/v1/auth/refresh — læser refresh-token fra cookie ELLER body

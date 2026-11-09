@@ -7,6 +7,7 @@ using DeviceManager.Core.Interfaces.Services;
 using DeviceManager.Infrastructure.Data;
 using DeviceManager.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -72,6 +73,22 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorization(options => options.AddAuthPolicies());
+
+// Rate limiting — max loginforsøg pr. IP (se Configuration/RateLimiting.cs)
+builder.Services.AddRateLimitPolicies();
+
+// Forwarded headers — bag Traefik er RemoteIpAddress Traefiks egen IP.
+// X-Forwarded-For giver den rigtige klient-IP (bruges af rate limiting og logs).
+// ForwardLimit = 1: kun den IP som Traefik selv tilføjede — en klient kan ikke snyde
+// med sin egen header. KnownProxies ryddes, fordi Traefiks container-IP ikke er fast;
+// API-containeren er kun tilgængelig via Traefik (ingen åbne porte i compose).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // ═════════════════════════════════════════════════════════
 // AUTH SERVICE — login, JWT, refresh-tokens
@@ -176,6 +193,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Rigtig klient-IP fra Traefik — SKAL køre først, før noget læser RemoteIpAddress
+app.UseForwardedHeaders();
+
 // UseAuthentication/UseAuthorization SKAL køre tidligt — ellers evaluerer
 // AuthorizationMiddleware (auto-placeret efter UseRouting) context.User før JWT er læst
 app.UseAuthentication();
@@ -192,6 +212,9 @@ app.UseMiddleware<ErrorHandlerMiddleware>();
 // får de rigtige access-control-headers uden at blive blokeret af auth-check.
 // UseCors håndterer OPTIONS-anmodninger automatisk og kortslutter pipeline.
 app.UseCors("VueApp");
+
+// Rate limiting — efter CORS, så en 429 også har CORS-headers og browseren kan læse fejlen
+app.UseRateLimiter();
 
 // API-nøgle-auth + audit logging — køres efter CORS så preflight slipper igennem.
 // AUTH_ENABLED=false i .env slår begge fra (kun til lokal udvikling uden login/API-nøgle).

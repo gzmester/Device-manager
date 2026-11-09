@@ -10,6 +10,7 @@ public class ApiKey
 {
     public int Id { get; set; }
     public string KeyPrefix { get; set; } = string.Empty;     // Første 8 tegn (fx "tbx_abc1")
+    [JsonIgnore]                                                // Sendes aldrig ud i API-svar
     public string KeyHash { get; set; } = string.Empty;        // SHA-256 hash af hele nøglen
     public int RoleId { get; set; }
     public string? Description { get; set; }

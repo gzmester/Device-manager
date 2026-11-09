@@ -28,7 +28,6 @@
  * @typedef {Object} ApiKey
  * @property {number} id
  * @property {string} keyPrefix
- * @property {string} keyHash
  * @property {number} roleId
  * @property {string} [description]
  * @property {string} createdAt
