@@ -7,8 +7,10 @@ import SearchBar from '../components/DeviceViewComponents/SearchBar.vue'
 import Tabel from '../components/DeviceViewComponents/Tabel.vue'
 import { BButton, BSpinner, BAlert, BModal } from 'bootstrap-vue-next'
 import CreateDeviceModal from '../components/DeviceViewComponents/CreateDeviceModal.vue'
+import { usePermissions, LOCKED_MANAGER } from '@/composables/usePermissions'
 
 const deviceStore = useDeviceStore()
+const { canEditDevices } = usePermissions()
 const searchQuery = ref('')
 const selectedStatuses = ref([])
 const selectedTypes = ref([])
@@ -46,7 +48,13 @@ function openDeviceModal() {
       <div class="search-area-wrapper">
         <SearchBar v-model="searchQuery" @search="handleSearch"/>
 
-        <BButton class="create-device" @click="openDeviceModal">Ny Enhed</BButton>
+        <span :class="{ 'locked-wrapper': !canEditDevices }" :title="canEditDevices ? null : LOCKED_MANAGER">
+          <BButton
+            class="create-device"
+            :class="{ 'locked-control': !canEditDevices }"
+            :disabled="!canEditDevices"
+            @click="openDeviceModal">Ny Enhed</BButton>
+        </span>
 
         <CreateDeviceModal v-model="showCreateModal" :itDepartments="deviceStore.itDepartments" :categories="deviceStore.categories" :operatingSystems="deviceStore.operatingSystems">
             

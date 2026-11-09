@@ -4,12 +4,14 @@ import { BFormSelect, BModal } from 'bootstrap-vue-next'
 import { DEVICE_STATUSES, statusLabel } from '@/constants/deviceStatus'
 import { useDeviceStore } from '@/stores/devices'
 import { currentStatusLog } from '@/utils/devices'
+import { usePermissions, LOCKED_MANAGER } from '@/composables/usePermissions'
 
 const props = defineProps({
     device: {type: Object, required: true}
 })
 
 const deviceStore = useDeviceStore()
+const { canEditDevices } = usePermissions()
 
 const currentStatus = computed(() => currentStatusLog(props.device)?.status?.name ?? null)
 const selected = ref(currentStatus.value)
@@ -52,15 +54,17 @@ function onHidden() {
 </script>
 
 <template>
-    <BFormSelect
-        :model-value="selected"
-        :options="options"
-        :disabled="saving"
-        size="sm"
-        class="status-select"
-        aria-label="Skift status"
-        @update:model-value="requestChange"
-    />
+    <span :class="{ 'locked-wrapper': !canEditDevices }" :title="canEditDevices ? null : LOCKED_MANAGER">
+        <BFormSelect
+            :model-value="selected"
+            :options="options"
+            :disabled="saving || !canEditDevices"
+            size="sm"
+            :class="['status-select', { 'locked-control': !canEditDevices }]"
+            aria-label="Skift status"
+            @update:model-value="requestChange"
+        />
+    </span>
 
     <BModal
         v-model="showConfirm"

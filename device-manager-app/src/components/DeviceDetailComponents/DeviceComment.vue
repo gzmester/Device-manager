@@ -2,12 +2,14 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { BFormTextarea } from 'bootstrap-vue-next'
 import { useDeviceStore } from '@/stores/devices'
+import { usePermissions, LOCKED_MANAGER } from '@/composables/usePermissions'
 
 const props = defineProps({
     device: {type: Object, required: true}
 })
 
 const deviceStore = useDeviceStore()
+const { canEditDevices } = usePermissions()
 
 const SAVE_DELAY_MS = 1000
 const MAX_LENGTH = 1000
@@ -65,15 +67,19 @@ onBeforeUnmount(save)
 </script>
 
 <template>
-    <BFormTextarea
-        :model-value="text"
-        :maxlength="MAX_LENGTH"
-        rows="3"
-        aria-label="Kommentar"
-        placeholder="Skriv en kommentar"
-        @update:model-value="onInput"
-        @blur="save"
-    />
+    <div :class="{ 'locked-wrapper locked-block': !canEditDevices }" :title="canEditDevices ? null : LOCKED_MANAGER">
+        <BFormTextarea
+            :model-value="text"
+            :maxlength="MAX_LENGTH"
+            :disabled="!canEditDevices"
+            :class="{ 'locked-control': !canEditDevices }"
+            rows="3"
+            aria-label="Kommentar"
+            :placeholder="canEditDevices ? 'Skriv en kommentar' : 'Ingen kommentar'"
+            @update:model-value="onInput"
+            @blur="save"
+        />
+    </div>
     <div class="save-state" :class="{ 'text-danger': saveState === 'error' }" aria-live="polite">{{ stateText }}</div>
 </template>
 

@@ -1,3 +1,4 @@
+using DeviceManager.Api.Configuration;
 using DeviceManager.Core.Entities;
 using DeviceManager.Core.Interfaces.Repositories;
 
@@ -80,6 +81,7 @@ public static class LookupEndpoints
             return Results.Created($"/api/v1/{route}/{created.Id}", created);
         })
         .WithName($"Create{tag}")
+        .RequireAuthorization(AuthPolicies.Admin)
         .WithSummary($"Opret ny {tag.ToLower()}");
 
         // PUT /api/v1/{route}/{id}
@@ -92,6 +94,7 @@ public static class LookupEndpoints
             return Results.NoContent();
         })
         .WithName($"Update{tag}")
+        .RequireAuthorization(AuthPolicies.Admin)
         .WithSummary($"Opdatér {tag.ToLower()}");
 
         // DELETE /api/v1/{route}/{id}
@@ -101,6 +104,7 @@ public static class LookupEndpoints
             return Results.NoContent();
         })
         .WithName($"Delete{tag}")
+        .RequireAuthorization(AuthPolicies.Admin)
         .WithSummary($"Slet {tag.ToLower()}");
     }
 

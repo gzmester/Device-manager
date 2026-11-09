@@ -1,3 +1,4 @@
+using DeviceManager.Api.Configuration;
 using DeviceManager.Core.Entities;
 using DeviceManager.Core.Interfaces.Repositories;
 using DeviceManager.Core.Interfaces.Services;
@@ -141,6 +142,7 @@ public static class DeviceEndpoints
             return Results.Created($"/api/v1/devices/{created.Id}", created);
         })
         .WithName("CreateDevice")
+        .RequireAuthorization(AuthPolicies.Manager)
         .WithSummary("Opret ny enhed");
 
         // PUT /api/v1/devices/{id}
@@ -169,6 +171,7 @@ public static class DeviceEndpoints
             return Results.NoContent();
         })
         .WithName("UpdateDevice")
+        .RequireAuthorization(AuthPolicies.Manager)
         .WithSummary("Opdater enhed");
 
         // PATCH /api/v1/devices/{id}/status
@@ -179,6 +182,7 @@ public static class DeviceEndpoints
             return Results.NoContent();
         })
         .WithName("UpdateDeviceStatus")
+        .RequireAuthorization(AuthPolicies.Manager)
         .WithSummary("Opdater enhedsstatus (tilføjer til statushistorik)");
 
         // DELETE /api/v1/devices/{id}
@@ -189,6 +193,7 @@ public static class DeviceEndpoints
             return Results.NoContent();
         })
         .WithName("DeleteDevice")
+        .RequireAuthorization(AuthPolicies.Admin)
         .WithSummary("Slet enhed");
     }
 }

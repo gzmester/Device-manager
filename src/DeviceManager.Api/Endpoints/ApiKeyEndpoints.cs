@@ -1,3 +1,4 @@
+using DeviceManager.Api.Configuration;
 using DeviceManager.Core.Entities;
 using DeviceManager.Core.Interfaces.Services;
 
@@ -11,8 +12,10 @@ public static class ApiKeyEndpoints
 {
     public static void MapApiKeyEndpoints(this WebApplication app)
     {
+        // Kun admin — ellers kunne enhver indlogget oprette en admin-nøgle til sig selv
         var group = app.MapGroup("/api/v1/apikeys")
                        .WithTags("API Keys")
+                       .RequireAuthorization(AuthPolicies.Admin)
                        .WithOpenApi();
 
         // GET /api/v1/apikeys

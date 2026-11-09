@@ -11,6 +11,7 @@ import 'vue-toastification/dist/index.css'
 import 'bootstrap/dist/css/bootstrap.css'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
+import './styles/locked.css'
 
 import {createBootstrap} from 'bootstrap-vue-next'
 

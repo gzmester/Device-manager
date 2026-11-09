@@ -1,0 +1,35 @@
+/*
+ * Låste knapper og felter — brugerens rolle må ikke bruge dem.
+ * Mørkere og mere utydelige end Bootstraps normale disabled-stil, så det er
+ * tydeligt, at de ikke kan trykkes på. Wrapperen bærer tooltip (title) og
+ * cursor, fordi disabled-elementer selv ikke reagerer på musen.
+ */
+.locked-wrapper {
+  display: inline-block;
+  cursor: not-allowed;
+}
+
+.locked-wrapper.locked-block {
+  display: block;
+}
+
+/* Knapper */
+.btn.locked-control,
+.btn.locked-control:disabled {
+  background-color: #5b626c !important;
+  border-color: #5b626c !important;
+  color: #a9afb8 !important;
+  opacity: 0.7 !important;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+
+/* Dropdowns og tekstfelter */
+.form-select.locked-control,
+.form-control.locked-control {
+  background-color: #d3d7dd !important;
+  border-color: #c2c7cf !important;
+  color: #6f7682 !important;
+  opacity: 0.75;
+  pointer-events: none;
+}
