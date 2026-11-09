@@ -26,10 +26,32 @@ public class AppDbContext : DbContext
     public DbSet<Setting> Settings => Set<Setting>();
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<QrCode> QrCodes => Set<QrCode>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // ═══════════════════════════════════════════════════════
+        // QrCode — QR-koder til scanning (checkout-flow)
+        // ═══════════════════════════════════════════════════════
+        modelBuilder.Entity<QrCode>(entity =>
+        {
+            entity.ToTable("qr_codes");
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Code).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.ItemName).HasMaxLength(200).IsRequired();
+            entity.Property(e => e.IsAvailable).HasDefaultValue(true);
+
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.UpdatedAt)
+                  .ValueGeneratedOnAddOrUpdate()
+                  .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasIndex(e => e.Code).IsUnique().HasDatabaseName("uq_qr_code");
+            entity.HasIndex(e => e.IsAvailable).HasDatabaseName("idx_qr_available");
+        });
 
         // ═══════════════════════════════════════════════════════
         // Device — hovedtabel (normaliseret)

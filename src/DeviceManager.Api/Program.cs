@@ -256,6 +256,7 @@ if (!app.Environment.IsProduction())
 app.MapAuthEndpoints();
 app.MapDeviceEndpoints();
 app.MapEmployeeEndpoints();
+app.MapQrCodeEndpoints();
 app.MapApiKeyEndpoints();
 app.MapSettingEndpoints();
 app.MapRoleEndpoints();

@@ -27,6 +27,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<Core.Interfaces.Repositories.IApiRequestLogRepository, Infrastructure.Repositories.ApiRequestLogRepository>();
         services.AddScoped<Core.Interfaces.Repositories.IRoleRepository, Infrastructure.Repositories.RoleRepository>();
         services.AddScoped<Core.Interfaces.Repositories.ISettingRepository, Infrastructure.Repositories.SettingRepository>();
+        services.AddScoped<Core.Interfaces.Repositories.IQrCodeRepository, Infrastructure.Repositories.QrCodeRepository>();
 
         return services;
     }
@@ -43,6 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<Core.Interfaces.Services.IIntuneSyncService, Infrastructure.Services.IntuneSyncService>();
         services.AddScoped<Core.Interfaces.Services.IAzureSyncService, Infrastructure.Services.AzureSyncService>();
         services.AddScoped<Core.Interfaces.Services.IReportService, Infrastructure.Services.ReportService>();
+        services.AddScoped<Core.Interfaces.Services.IQrCodeService, Infrastructure.Services.QrCodeService>();
 
         return services;
     }
