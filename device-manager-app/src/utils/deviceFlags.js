@@ -44,6 +44,12 @@ export function isMissing(value)
     return text === '' || /^0+$/.test(text) || PLACEHOLDERS.includes(text)
 }
 
+/** Tekst til visning — "–" hvis værdien mangler (tom, kun mellemrum eller pladsholder) */
+export function displayText(value)
+{
+    return isMissing(value) ? '–' : String(value).trim()
+}
+
 function isFuture(date)
 {
     return startOfDay(date) > startOfDay(new Date())
