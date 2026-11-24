@@ -62,6 +62,12 @@ const routes = [
     name: 'reports',
     component: () => import('@/views/ReportsView.vue'),
     meta: {requiresAuth: true }
+  },
+  {
+    path: '/ai-search',
+    name: 'ai-search',
+    component: () => import('@/views/AiSearchView.vue'),
+    meta: { requiresAuth: true }
   }
 ]
 

@@ -14,6 +14,7 @@ const navItems = [
     { to: '/devices', icon: 'bi-laptop', label: 'Devices' },
     { to: '/loanshark', icon: 'bi bi-book', label: 'LoanShark' },
     { to: '/reports', icon: 'bi bi-flag', label: 'Reports' },
+    { to: '/ai-search', icon: 'bi-stars', label: 'AI Search' },
     { to: '/users', icon: 'bi bi-people', label: 'Users' },
     { to: '/settings', icon: 'bi-gear', label: 'Settings' }
 ]
