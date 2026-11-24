@@ -50,6 +50,9 @@ builder.Services.AddRepositories();
 // Services — Infrastructure implementeringer af Core-interfaces
 builder.Services.AddApplicationServices();
 
+// AI-søgning (Ollama) — slået fra medmindre AI_ENABLED=true (se Configuration/AiSearchSetup.cs)
+builder.Services.AddAiSearch();
+
 // ═════════════════════════════════════════════════════════
 // JWT-AUTHENTICATION — Bearer-tokens fra /auth/login
 // ═════════════════════════════════════════════════════════
@@ -263,6 +266,7 @@ app.MapRoleEndpoints();
 app.MapAllLookupEndpoints();
 app.MapSyncEndpoints();
 app.MapReportEndpoints();
+app.MapAiEndpoints();
 
 // Health check endpoint
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy", timestamp = DateTime.UtcNow }))
